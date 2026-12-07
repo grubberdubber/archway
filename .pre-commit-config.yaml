@@ -23,7 +23,7 @@ repos:
         files: ^(bin/archway|install\.sh|.*\.sh)$
 
   - repo: https://github.com/mvdan/sh
-    rev: v3.14.1
+    rev: v3.15.0
     hooks:
       - id: shfmt
         args: [-i, "2", -ci, -sr, -d]
