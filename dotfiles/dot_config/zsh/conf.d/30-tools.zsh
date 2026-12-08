@@ -27,7 +27,7 @@ if (( $+commands[fzf] )); then
   if (( _archway_fzf_tab_loaded )); then
     # Three panes (Search / Results / Preview) with the reference's borders and
     # pointer. Colours are ANSI names, so the active theme decides the hue.
-    zstyle ':fzf-tab:*' fzf-flags --style=full --height=90% --pointer '>' --gutter ' ' \
+    zstyle ':fzf-tab:*' fzf-flags --style=full --layout=reverse --height=90% --pointer '>' --gutter ' ' \
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
       --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \
@@ -37,14 +37,28 @@ if (( $+commands[fzf] )); then
     # file preview. The snippet runs in a fresh zsh, so it stays inline instead
     # of calling a shell function. fzf-tab exports `$realpath` and `$word`.
     zstyle ':fzf-tab:complete:*:*' fzf-preview '
-      if [[ -d $realpath ]] && command -v eza >/dev/null; then
-        eza --tree --level=2 --icons=always --color=always -- "$realpath"
-      elif [[ -f $realpath ]] && command -v bat >/dev/null; then
-        bat --style=numbers --color=always --line-range=:80 -- "$realpath"
+      target=${realpath:-$word}
+      if [[ -d $target ]] && command -v eza >/dev/null; then
+        eza --tree --level=2 --icons=always --color=always -- "$target"
+      elif [[ -f $target ]] && command -v bat >/dev/null; then
+        root=$(git -C "${target:h}" rev-parse --show-toplevel 2>/dev/null)
+        if [[ -n $root ]]; then
+          st=$(git -C "$root" status --porcelain -- "$target" 2>/dev/null | head -n 1)
+          if [[ -n $st ]]; then
+            printf "\033[33m%s\033[0m\n\n" "${st[1,2]}"
+            git -C "$root" diff HEAD --color=always -- "$target" 2>/dev/null
+            printf "\n"
+          fi
+          # Inside a repository, bat marks the changed lines in its gutter too.
+          bat --style=numbers,changes --color=always --line-range=:80 -- "$target"
+        else
+          bat --style=numbers --color=always --line-range=:80 -- "$target"
+        fi
       fi'
+    # `ls` is an alias for eza, so an `eza` rule would win over the generic
+    # preview and hide the file content; only `cd` gets the listing override.
     if (( $+commands[eza] )); then
       zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath'
-      zstyle ':fzf-tab:complete:eza:*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath'
     fi
     if (( $+commands[bat] )); then
       zstyle ':fzf-tab:complete:bat:*' fzf-preview 'bat --color=always $realpath'
@@ -53,13 +67,6 @@ if (( $+commands[fzf] )); then
     zstyle ':fzf-tab:*' accept-line enter
   fi
   unset _archway_fzf_tab_loaded
-fi
-
-# History backend: atuin (SQLite, fuzzy Ctrl-R). Loaded after fzf on purpose:
-# `fzf --zsh` binds Ctrl-R, and atuin must own that key. Sync is off unless you
-# enable it; sensitive commands are filtered in ~/.config/atuin/config.toml.
-if (( $+commands[atuin] )); then
-  eval "$(atuin init zsh --disable-up-arrow)"
 fi
 
 if (( $+commands[zoxide] )); then
@@ -87,12 +94,16 @@ else
     source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-# Fast, prefix-aware history search on Ctrl-R when atuin is absent.
-if (( ! $+commands[atuin] )); then
-  bindkey '^R' history-incremental-search-backward
-fi
-
 # Edit the command line in Neovim.
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
+
+# Last word on key bindings. fzf loads before atuin and binds Ctrl-R in every
+# keymap; sheldon may add more. Atuin is initialised here so Ctrl-R opens its
+# picker in insert, command and emacs modes; command mode uses Atuin's
+# vim-normal navigation and keeps redo on Ctrl-X Ctrl-R. `_archway_atuin_init`
+# also restores vim's `/` search, which atuin would otherwise replace.
+if (( $+functions[_archway_keymap_finalize] )); then
+  _archway_keymap_finalize
+fi

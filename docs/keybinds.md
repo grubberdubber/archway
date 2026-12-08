@@ -41,7 +41,7 @@ Press `Super + /` at any time to open this list in a floating terminal.
 |---|---|---|
 | `super + q` | Close focused window | `hyprctl dispatch killactive` |
 | `super + f` | Toggle fullscreen | `hyprctl dispatch fullscreen 0` |
-| `super + shift + f` | Maximize (keeps the bar visible) | `$HOME/.local/bin/archway applet window maximize` |
+| `super + shift + f` | Float over the layout (translucent) | `$HOME/.local/bin/archway applet window overlay` |
 | `super + alt + f` | Toggle floating | `hyprctl dispatch togglefloating` |
 
 ## System

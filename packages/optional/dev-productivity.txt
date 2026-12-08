@@ -1,0 +1,41 @@
+# Optional developer productivity: less friction, more reproducibility.
+# Every name here is in the official repositories (checked with `pacman -Si`);
+# install with `archway profile add dev-productivity` or `archway pkg install`.
+# Nothing here runs as root or needs a daemon.
+
+# Git and review
+tig
+git-absorb
+git-filter-repo
+
+# Containers
+lazydocker
+dive
+
+# Kubernetes
+stern
+kubectx
+
+# Supply chain
+trivy
+syft
+cosign
+
+# Task running and timing
+watchexec
+entr
+hyperfine
+tokei
+
+# Docs and reports
+mdbook
+typst
+pandoc-cli
+
+# Evidence and lab
+satty
+asciinema
+mat2
+mitmproxy
+perl-image-exiftool
+openldap

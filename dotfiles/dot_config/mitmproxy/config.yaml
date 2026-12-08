@@ -1,0 +1,17 @@
+# Archway mitmproxy console: the proxy UI uses the active theme's palette.
+#
+# `console_palette: dark` is mitmproxy's own preset; `addons/archway_theme.py`
+# replaces that entry with the colours from `~/.config/archway/theme.d/
+# starship.toml`, so the UI follows the terminal theme and a theme change needs
+# no edit here. `console_palette_transparent` keeps the terminal background
+# instead of painting an opaque sheet.
+console_palette: dark
+console_palette_transparent: true
+console_mouse: true
+flow_detail: 2
+showhost: true
+
+# Loaded automatically by every mitmproxy entry point (mitmproxy, mitmdump,
+# mitmweb) because it is listed in the config, not because of the path.
+scripts:
+  - ~/.config/mitmproxy/addons/archway_theme.py

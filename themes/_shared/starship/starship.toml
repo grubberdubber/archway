@@ -67,9 +67,9 @@ error_symbol = "[❯❯](bold @error@)"
 vimcmd_symbol = "[❯❯](bold @tertiary@)"
 
 [cmd_duration]
-# 100 ms, not 800: while writing scripts the interesting commands are the short
-# ones, and millisecond precision is what tells a good loop from a bad one.
-min_time = 100
+# 2 s: below that the segment is noise on every `ls` and `git status`.
+# Millisecond precision stays on for the commands that do cross the line.
+min_time = 2000
 show_milliseconds = true
 # Muted: branch, dirty markers and exit code already carry colour, so the
 # duration recedes instead of adding a fourth saturated hue to the line.

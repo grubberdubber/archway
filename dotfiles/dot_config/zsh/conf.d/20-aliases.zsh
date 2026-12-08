@@ -2,21 +2,25 @@
 # Aliases and small functions. Modern CLI replacements are explicit aliases,
 # never silent overrides of core tools in scripts.
 
+# `ls` is aliased because eza is installed everywhere Archway manages; the
+# flags are visible and `-a` is never implied. `cat`, `rm`, `cp` and `mv` stay
+# untouched: a shell that hides what a command does is not a safer shell.
 if (( $+commands[eza] )); then
   alias ls='eza --icons --group-directories-first'
-  alias ll='eza -lh --icons --group-directories-first --git'
-  alias la='eza -lah --icons --group-directories-first --git'
+  alias ll='eza -la --icons --group-directories-first --git'
+  alias la='eza -a --icons --group-directories-first'
+  alias l='eza -l --icons --group-directories-first --git'
   alias lt='eza --tree --level=2 --icons'
 fi
 
 if (( $+commands[bat] )); then
-  # No pager: `cat file` must behave like cat, not open less.
-  alias cat='bat --style=plain --paging=never'
+  # Explicitly named, not a replacement for cat.
   alias catn='bat --style=plain --paging=never --plain'
 fi
 
-(( $+commands[ripgrep] )) || true
-alias rg='rg --smart-case --hidden --glob "!.git/*"'
+# ripgrep keeps its defaults (respects .gitignore, skips hidden files).
+# `rgf` below is the opt-in for hidden files.
+alias rg='rg --smart-case'
 alias grep='grep --color=auto'
 
 # Git shortcuts that stay readable in logs and scripts.
@@ -37,9 +41,8 @@ alias pac='sudo pacman'
 alias paru='paru --sudoloop'
 alias ports='ss -tulpn'
 alias myip='curl -fsS https://ifconfig.me'
+# No silent replacements for df/du/top: use dust, btop and friends by name.
 alias df='df -h'
-alias du='dust'
-alias top='btop'
 alias reload='exec zsh -l'
 
 mkcd() {

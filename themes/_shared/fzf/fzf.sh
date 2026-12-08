@@ -14,42 +14,66 @@ export FZF_DEFAULT_OPTS="
   --color=spinner:@tertiary@,header:@text_muted@,border:@border@
   --color=label:@primary@,preview-border:@border@,preview-label:@tertiary@
   --bind='ctrl-/:toggle-preview'
+  --bind='ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up'
 "
-export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+# --strip-cwd-prefix keeps `./` out of the path that fzf inserts, so Tab on a
+# file yields `src/main.c` and not `./src/main.c`.
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --strip-cwd-prefix'
 
-# Ctrl-T: pick files (or directories) and paste their paths into the command
-# line. Tab marks several; Ctrl-/ toggles the preview.
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+# Ctrl-T and Alt-C clone the fzf-tab picker: a blue Search pane on top, a green
+# results pane, a magenta preview pane and the same ANSI colours.
+# `--layout=reverse` is required: with `--style=full` the default layout puts the
+# Search pane and the list at the bottom of the window, which is where nobody
+# wants to type. `--border=none` removes the outer grey frame only; the three
+# coloured panes stay, with a blank gutter (`--gutter ' '`) instead of fzf's
+# default `▌` bar column. No header line: the keys are documented, not repeated
+# on every picker. The prompt is `> ` like the fzf-tab search bar, drawn in the
+# theme primary. Alt-C maps Tab/Shift-Tab to down/up like fzf-tab.
+# FZF_CTRL_T_OPTS is a double-quoted string: no backticks and no `#` comments
+# inside it, because both are interpreted by the shell when the file is sourced.
+export FZF_CTRL_T_COMMAND='fd --type f --type d --hidden --follow --exclude .git --strip-cwd-prefix'
 export FZF_CTRL_T_OPTS="
   --multi
-  --height=80%
+  --height=90%
+  --style=full
+  --border=none
   --layout=reverse
-  --border=rounded
-  --border-label=' Files '
-  --border-label-pos='2:bottom'
-  --info=inline
-  --prompt='  '
+  --gutter ' '
+  --prompt='> '
   --pointer='>'
   --marker='✓'
-  --header='enter: insert   tab: mark   ctrl-/: preview'
-  --preview 'bat --style=numbers --color=always --line-range :120 -- {} 2>/dev/null || eza -1 --icons=always --color=always -- {}'
-  --preview-window 'right,55%,border-rounded,<80(down,40%,border-rounded)'
+  # Tab marks and moves down; Shift-Tab moves up first and then unmarks, so
+  # going back undoes the mark you just made instead of marking the next line.
+  --bind 'tab:toggle+down,btab:up+toggle'
+  --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --input-label=' Search '
+  --color 'input-border:blue,input-label:blue:bold'
+  --list-label=' Files '
+  --color 'list-border:green,list-label:green:bold'
+  --preview 'p="\$HOME/.local/bin/archway-preview"; if [ -x "\$p" ]; then "\$p" {}; else bat --style=numbers --color=always --line-range :120 -- {} 2>/dev/null || eza -1 --icons=always --color=always -- {}; fi'
+  --preview-window 'right,55%,border-rounded'
   --preview-label=' Preview '
   --preview-label-pos='2:bottom'
+  --color 'preview-border:magenta,preview-label:magenta:bold'
 "
-export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git --strip-cwd-prefix'
 export FZF_ALT_C_OPTS="
-  --height=80%
+  --height=90%
+  --style=full
+  --border=none
   --layout=reverse
-  --border=rounded
-  --border-label=' Directories '
-  --border-label-pos='2:bottom'
-  --info=inline
-  --prompt='  '
+  --gutter ' '
+  --prompt='> '
   --pointer='>'
-  --header='enter: cd'
-  --preview 'eza --tree --level=2 --icons=always --color=always -- {}'
-  --preview-window 'right,55%,border-rounded,<80(down,40%,border-rounded)'
+  --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --input-label=' Search '
+  --color 'input-border:blue,input-label:blue:bold'
+  --list-label=' Directories '
+  --color 'list-border:green,list-label:green:bold'
+  --bind 'tab:down,btab:up'
+  --preview 'p="\$HOME/.local/bin/archway-preview"; if [ -x "\$p" ]; then "\$p" {}; else eza --tree --level=2 --icons=always --color=always -- {}; fi'
+  --preview-window 'right,55%,border-rounded'
   --preview-label=' Preview '
   --preview-label-pos='2:bottom'
+  --color 'preview-border:magenta,preview-label:magenta:bold'
 "

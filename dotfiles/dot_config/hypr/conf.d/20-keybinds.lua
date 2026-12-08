@@ -32,7 +32,7 @@ hl.bind("SUPER + ALT + L", hl.dsp.window.resize({ x = -20, y = 0, relative = tru
 
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet window maximize"))
+hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet window overlay"))
 hl.bind("SUPER + ALT + F", hl.dsp.window.float({ action = "toggle" }))
 
 -- --- system ---

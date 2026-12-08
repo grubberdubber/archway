@@ -102,4 +102,98 @@
     <patterns>*.pdf;*.epub;*.djvu;*.cbz</patterns>
     <other-files/>
   </action>
+
+  <!-- Programming: repository actions open a real terminal, so long output
+       stays scrollable and the window does not block Thunar. -->
+  <action>
+    <icon>gitg</icon>
+    <name>Git Status Here</name>
+    <unique-id>archway-git-status</unique-id>
+    <command>sh -c 'cd "$1" &amp;&amp; exec kitty --working-directory "$1" -e lazygit' sh %f</command>
+    <description>Open lazygit in this repository</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+
+  <action>
+    <icon>gitg</icon>
+    <name>Git Log Here</name>
+    <unique-id>archway-git-log</unique-id>
+    <command>sh -c 'exec kitty --hold --working-directory "$1" -e git log --oneline --graph --decorate -40' sh %f</command>
+    <description>Recent history of this repository as a graph</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+
+  <!-- Quick copy for pasting a path into a ticket, a report or a scope note. -->
+  <action>
+    <icon>edit-copy</icon>
+    <name>Copy Name</name>
+    <unique-id>archway-copy-name</unique-id>
+    <command>sh -c 'basename -- "$1" | wl-copy' sh %f</command>
+    <description>Copy only the file or folder name</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <directories/>
+    <other-files/>
+  </action>
+
+  <!-- Security and game assets: hash, metadata, hex and strings without
+       opening a terminal by hand. Everything is read-only. -->
+  <action>
+    <icon>dialog-password</icon>
+    <name>SHA-256</name>
+    <unique-id>archway-sha256</unique-id>
+    <command>sh -c 'cd "$(dirname -- "$1")" &amp;&amp; exec kitty --hold -e sha256sum -- "$(basename -- "$1")"' sh %f</command>
+    <description>Hash this file with SHA-256</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <other-files/>
+  </action>
+
+  <action>
+    <icon>document-properties</icon>
+    <name>Inspect Metadata</name>
+    <unique-id>archway-exiftool</unique-id>
+    <command>sh -c 'exec kitty --hold -e exiftool -- "$1"' sh %f</command>
+    <description>EXIF and container metadata (exiftool)</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <other-files/>
+  </action>
+
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Hex Preview</name>
+    <unique-id>archway-hex-preview</unique-id>
+    <command>sh -c 'exec kitty --hold -e xxd -- "$1"' sh %f</command>
+    <description>Hex dump of the first pages</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <other-files/>
+  </action>
+
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Strings</name>
+    <unique-id>archway-strings</unique-id>
+    <command>sh -c 'exec kitty --hold -e strings -n 6 -- "$1"' sh %f</command>
+    <description>Printable strings, useful on binaries and firmware</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <other-files/>
+  </action>
+
+  <action>
+    <icon>application-x-executable</icon>
+    <name>Binwalk</name>
+    <unique-id>archway-binwalk</unique-id>
+    <command>sh -c 'exec kitty --hold -e binwalk -- "$1"' sh %f</command>
+    <description>Embedded files and signatures (firmware, game assets)</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <other-files/>
+  </action>
 </actions>

@@ -6,6 +6,10 @@ auto_sync = false
 update_check = false
 search_mode = "fuzzy"
 filter_mode = "global"
+# Add the `workspace` pseudo-filter (root of the git/jj repository) to the
+# Ctrl+R cycle. Default is already on; explicit so a future default change does
+# not silently remove it.
+workspaces = true
 filter_mode_shell_up_key_binding = "session"
 search_mode_shell_up_key_binding = "prefix"
 # Reference layout: compact picker, Search/Inspect tabs, `GLOBAL` filter line
@@ -19,8 +23,23 @@ max_preview_height = 4
 show_help = false
 show_tabs = true
 exit_mode = "return-original"
-keymap_mode = "vim-normal"
-enter_accept = true
+# Follow the shell's editing mode: Ctrl-R from insert (viins) starts in
+# `vim-insert`, so typing searches straight away, and Esc moves to `vim-normal`
+# navigation with j/k. Ctrl-R from vi command mode starts in `vim-normal`, which
+# is what a vim user expects there.
+keymap_mode = "auto"
+# Enter returns the command to the shell instead of running it: Ctrl-R followed
+# by Enter no longer executes something half-typed, and Tab/Enter let you edit
+# first. Nothing destructive runs by accident.
+enter_accept = false
+
+# Built-in token shapes (AWS, GitHub, GitLab, Slack, Stripe, npm, Pulumi…) are
+# refused before they touch the database.
+secrets_filter = true
+
+# Nothing run from these directories is recorded: throwaway work in /tmp and
+# anything inside an engagement's loot/ (see `eng`). Unanchored regexes.
+cwd_filter = ["^/tmp", "/loot/"]
 
 # Never record commands that are likely to carry secrets.
 history_filter = [
@@ -34,7 +53,13 @@ history_filter = [
   "^\\s*curl\\s+.*token=",
   "^\\s*mysql.*-p",
   "^\\s*psql\\s+.*password=",
+  # user:pass@host (URLs, ftp, SMB targets, connection strings).
+  "[[:alnum:]._-]+:[^@[:space:]]+@[[:alnum:]._-]+",
+  # Passwords passed as arguments by the tools that take them that way.
+  "^\\s*smbclient\\s+.*\\s-U\\s*[^%[:space:]]+%",
+  "^\\s*(nxc|netexec)\\s+.*\\s-p\\s",
+  "^\\s*evil-winrm\\s+.*\\s-p\\s",
 ]
 
 [stats]
-common_prefix = ["sudo"]
+common_prefix = ["sudo", "doas"]

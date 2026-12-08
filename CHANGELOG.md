@@ -9,6 +9,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `archway-preview` feeds the Ctrl-T, Alt-C and fzf-tab previews: `eza` trees
+  for directories and, for files inside a repository, the git diff with a
+  yellow status, green additions and red deletions before the content, plus
+  `bat`'s `changes` gutter so the changed lines are marked in the file itself.
+  Colour honours `NO_COLOR`.
+- `eng <name>` scaffolds an authorised engagement under
+  `~/.local/share/engagements/<name>`: `recon/`, `scans/`, `loot/`, `notes/`,
+  an empty `TARGET`, a `.envrc` with `ENG_NAME`/`ENG_DIR` and a notes log, mode
+  700. It refuses to overwrite an existing one and never contacts the target.
+- `tp` picks a project from zoxide with `fzf` and opens or switches to a tmux
+  session named after it, so each project keeps its own windows.
+- `gitmaint` runs `git maintenance start` once per machine (gc, commit-graph,
+  prefetch) without touching any repository's configuration.
+- Credential filters also cover `user:pass@host` URLs, `smbclient -U user%pass`,
+  `nxc`/`netexec -p` and `evil-winrm -p`, in both the zsh history hook and
+  atuin's filter list, so those commands never reach disk. atuin also sets
+  `secrets_filter` (built-in token shapes), `cwd_filter = ["^/tmp", "/loot/"]`
+  (nothing run from throwaway or engagement loot directories is recorded) and
+  `workspaces = true` (repository-root filter in the Ctrl+R cycle).
+- The Ctrl-T picker inserts relative paths (`fd --strip-cwd-prefix`), accepts
+  directories as well as files, and its preview scrolls by half a page with
+  `Ctrl+D`/`Ctrl+U`; inside a repository the `bat` gutter marks the changed
+  lines, both in the picker and in `fzf-tab`.
+- Ctrl-T and Alt-C now use `fzf-tab`'s interface colours (`--style=full`):
+  green list section and label, magenta preview section and label, green
+  pointer and selection, blue info, yellow marker. The two pickers no longer
+  look like a different tool from Tab completion. The picker keeps the blue
+  `Search` pane on top (`--layout=reverse`; `--style=full` alone puts it at the
+  bottom), drops the outer grey frame and the header line, and uses a blank
+  gutter so fzf no longer paints `▌` bars down the list. Alt-C maps
+  `Tab`/`Shift-Tab` to down/up, and Ctrl-T binds `tab:toggle+down` with
+  `btab:up+toggle` so going back unmarks instead of marking the line below.
+- Global git ignore at `~/.config/git/ignore`: `.env` and variants (an example
+  file stays visible), `.venv/`, `.direnv/`, swap files and OS noise.
+- The `developer` profile (through `official-core`) installs `snapper`,
+  `nftables` and `earlyoom`: a rollback path, a firewall policy and an OOM
+  guard. Packages only; no service is enabled without consent.
 - Workflow helpers for projects and labs: `zi` (zoxide picker), `loadenv`
   (per-project `.env` with a permissions warning, values never printed) and
   `passgen` (kernel CSPRNG password).
@@ -31,17 +68,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`fzf-tab-git`, added to `packages/aur-core.txt`). It loads after `compinit`
   and after `FZF_DEFAULT_OPTS`, so the completion picker uses the active theme's
   colours; without the plugin zsh's built-in menu is unchanged.
-- Vi editing mode in the zsh line editor (`conf.d/05-keymap.zsh`), with
-  `keymap vi|emacs` to switch and persist the choice. Arrow keys keep the same
-  behaviour in both modes and keymaps (prefix-aware history, word jumps on
-  Ctrl+Left/Right, Home/End), command mode gets `u`/`^R`/`v` and a block
-  cursor, and the prompt double chevron turns yellow (`❯❯`) while not inserting,
-  green   (`❯❯`) otherwise. Backspace is rebound in command mode, where zsh only moved
-  the cursor, and the terminal-standard readline keys (`^A`, `^E`, `^K`, `^U`,
-  `^Y`, `^L`) are restored in insert and emacs modes, where zsh's vi insert
-  left them as self-insert. The `-- NORMAL --` message line was removed: repainting it on
-  every Esc/i ate the output above the prompt. The module stays safe when
-  sourced without ZLE.
+- Vi editing mode in the zsh line editor (`conf.d/05-keymap.zsh`). Vi is the
+  default; `keymap vi|emacs` switches the current session, `keymap save
+  vi|emacs` persists the choice and `keymap reset` returns to vi. A saved
+  preference is read from `~/.config/archway/zsh-keymap`, but only after an
+  explicit save; `ARCHWAY_ZSH_KEYMAP` overrides one process. Arrow keys keep
+  the same behaviour in both modes and keymaps (prefix-aware history, word
+  jumps on Ctrl+Left/Right, Home/End), command mode keeps vim's own keys
+  (`v` visual mode, `H`/`L` through history, `0`/`$`, `dw`, `cw`, `x`, `p`,
+  `r`, `A`, `I`, `u` undo), and the prompt double chevron turns yellow (`❯❯`)
+  while not inserting, green (`❯❯`) otherwise. Backspace is rebound in command
+  mode, where zsh only moved the cursor, and the terminal-standard readline
+  keys (`^A`, `^E`, `^K`, `^U`, `^Y`, `^L`) are restored in insert and emacs
+  modes, where zsh's vi insert left them as self-insert. Vi uses
+  `KEYTIMEOUT=10` (0.1 s) so multi-key commands such as `dw` and `ciw` work;
+  emacs restores 40 so `Esc` remains the Meta prefix. The `-- NORMAL --`
+  message line was removed: repainting it on every Esc/i ate the output above
+  the prompt. The module stays safe when sourced without ZLE.
+- Atuin is initialised with `--disable-ai`: its default `?` binding turned a
+  literal question mark in insert mode into the Atuin AI picker. Its
+  command-mode `/` binding is also replaced with vim's own history search, so
+  `/` and `?` keep their vi meaning. Ctrl+R opens Atuin from insert, command
+  and emacs modes; after `Esc` it uses Atuin's normal list navigation, and
+  vim redo moves to `Ctrl+X Ctrl+R`.
 - Credential-aware history (`conf.d/35-history.zsh`): the history file moves to
   `~/.local/state/zsh/history`, a `zshaddhistory` hook drops commands carrying
   `Authorization:`, `--password`/`--token`, `export *_TOKEN=` or private-key
@@ -268,6 +317,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The mouse cursor is the reference rice's `Qogirr-Dark`: Hyprland exports
+  `XCURSOR_THEME`/`HYPRCURSOR_SIZE` explicitly instead of inheriting whatever
+  the GTK settings happened to say, so a new session starts with the same
+  pointer. The artwork is user-provided (CREDITS); `hyprctl setcursor
+  Qogirr-Dark 24` applies it without logging out.
+- The terminal cursor follows the vi mode again: a beam while inserting and a
+  solid block in command mode, so a commandtyped in normal mode is visible
+  before it runs. kitty keeps `cursor_shape beam` with no blinking as the
+  default shape.
+- Vi mode uses `KEYTIMEOUT=10` instead of 1: `dw`, `ciw`, `d$` and `Ctrl+X
+  Ctrl+R` need a second keystroke, and 1 ms timed every multi-key command out.
+- `v` in vi command mode enters visual mode again (editing the line stays on
+  `Ctrl+X Ctrl+E`), and `H`/`L` are vim's history motions again instead of
+  beginning/end of line, which `0`/`$` already do.
+- atuin follows the shell keymap (`keymap_mode = "auto"`), so Ctrl+R starts in
+  insert when the shell is inserting and in list navigation after `Esc`, and
+  `enter_accept = false` returns the command to the prompt instead of running
+  it. Ctrl+R no longer executes a command by accident.
+- kitty reports a command that took longer than 15 s while the window is
+  unfocused (`notify_on_cmd_finish unfocused 15`), so long builds and scans do
+  not need a watched terminal.
+- Shell hygiene: `cat`, `rm`, `cp` and `mv` are no longer aliased, `rg` keeps
+  its defaults (use `rgf` for hidden files), `du`/`top` are not swapped for
+  other tools, and `ll`/`la`/`l`/`lt` are documented eza aliases.
+- Completion: `compinit` checks the dump with `-f`, and `menu no` stops zsh's
+  menu from drawing behind fzf-tab.
+- atuin starts in `vim-insert` (type to search, `Esc` to navigate) and loads
+  after fzf, zoxide and the keymap.
+- The prompt's command duration only appears above 2 s.
+- kitty zooms the font in whole points, so Ctrl+Shift+plus/minus keeps the same
+  face and hinting instead of landing on fractional sizes.
+- `Super+Shift+F` is an overlay again: it floats the focused window over the
+  layout at 94% x 90% of the work area, centred, and the compositor fades
+  floating windows to 0.93/0.90, so the desktop stays visible behind it. The
+  same chord returns the window to the tiling tree. Floating windows are matched
+  with `float = true` (the API rejects `floating`).
+- `tm` starts or attaches a tmux session (`tm`, `tm work`), so the `C-b` prefix
+  is always one command away; the docs explain that `C-b` outside tmux is just
+  `backward-char`.
+- mitmproxy's console follows the active theme: a repo-managed `config.yaml`
+  plus the `archway_theme.py` addon rebuild mitmproxy's `dark` palette from
+  `theme.d/starship.toml`, so a theme change repaints the proxy too.
+- New opt-in `security-lab` profile: the host gets isolation, disposable VMs
+  and evidence tooling (`qemu-full`, `libvirt`, `distrobox`, `mitmproxy`,
+  `satty`, `mat2`, `restic`), never Burp/Metasploit/BlackArch. Optional
+  manifests are now addressable by id (`packages/optional/<id>.txt`).
+- `packages/optional/dev-productivity.txt` catalogues verified official tools
+  (tig, trivy, syft, cosign, stern, typst, mdbook, hyperfine, watchexec, dive,
+  lazydocker, exiftool, pandoc-cli, openldap and friends).
+
+- `dotfiles/dot_config/Thunar/uca.xml` is now tracked in the repo with the
+  existing actions plus Git Status/Log, Copy Name, SHA-256, metadata, hex,
+  strings and binwalk, all read-only and quoted.
+- `docs/thunar.md` documents the view settings, the actions and the keyboard
+  shortcuts.
 - Firefox's security icons (lock, shield, broken lock) are the only toolbar
   icons exempt from the monochrome filter: https is `success`, blocked trackers
   `primary`, mixed content `warning` and a broken connection `error`. The

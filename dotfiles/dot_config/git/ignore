@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Global gitignore (`git config --global core.excludesFile` points here, or git
+# picks it up automatically from ~/.config/git/ignore on XDG systems).
+#
+# Only editor/OS noise and local environment files belong here. Anything a
+# project also wants ignored in CI must be in that project's own .gitignore:
+# this file is invisible to collaborators.
+
+# Local environment and secrets-adjacent files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.direnv/
+.venv/
+venv/
+
+# Editor and OS noise
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+.DS_Store

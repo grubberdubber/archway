@@ -15,6 +15,7 @@ setopt hist_save_no_dups
 setopt hist_expire_dups_first
 
 # Cheap early exit; the zshaddhistory hook below is the real gate.
+setopt hist_ignore_space
 HISTIGNORE=' *'
 
 _archway_private_command() {
@@ -25,6 +26,13 @@ _archway_private_command() {
     $line == *'PRIVATE KEY'* ||
     $line == *'BEGIN OPENSSH PRIVATE KEY'* ]] ||
     [[ $line =~ '(^|[[:space:]])--(password|passwd|token|secret|api-key|apikey|auth)(=|[[:space:]]|$)' ]] ||
+    [[ $line =~ 'curl[[:space:]].*[[:space:]]-u([[:space:]]|:)' ]] ||
+    # user:pass@host: URLs, SMB targets, MSSQL/Postgres connection strings.
+    [[ $line =~ '[[:alnum:]._-]+:[^@[:space:]]+@[[:alnum:]._-]+' ]] ||
+    # Tools that take the password as a flag: smbclient -U user%pass,
+    # nxc/netexec -p pass, evil-winrm -p pass.
+    [[ $line =~ '^[[:space:]]*smbclient[[:space:]].*[[:space:]]-U[[:space:]]*[^%[:space:]]+%' ]] ||
+    [[ $line =~ '^[[:space:]]*(nxc|netexec|evil-winrm)[[:space:]].*[[:space:]]-p[[:space:]]' ]] ||
     [[ $line =~ '^[[:space:]]*(export|typeset|local)[[:space:]]+[A-Za-z_]*(TOKEN|SECRET|KEY|PASSWORD|PASSWD)=' ]]; then
     return 1
   fi

@@ -29,6 +29,12 @@ source(config_dir .. "/conf.d/20-keybinds.lua")
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+-- Mouse cursor: the reference rice's Qogirr-Dark. It is an Xcursor theme, so
+-- XCURSOR_THEME is the variable that matters; HYPRCURSOR_THEME is left unset
+-- so Hyprland does not look for a hyprcursor manifest that does not exist.
+-- The theme itself is user-provided (see docs/terminal.md#cursors); Archway
+-- sets the choice instead of shipping someone else's cursor artwork.
+hl.env("XCURSOR_THEME", "Qogirr-Dark")
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
@@ -112,6 +118,16 @@ hl.window_rule({
   name = "suppress-maximize-events",
   match = { class = ".*" },
   suppress_event = "maximize",
+})
+
+-- Floating windows are translucent: an overlay opened with Super+Shift+F, the
+-- scratchpad and the dialogs all let the layout behind show through instead of
+-- covering it with an opaque sheet. Text stays fully opaque; only the surface
+-- fades. The rule is dynamic, so it also applies when a tiled window is floated.
+hl.window_rule({
+  name = "floating-translucent",
+  match = { float = true },
+  opacity = "0.93 0.90",
 })
 
 -- Floating scratchpad and dialogs. `floating-term` is what Super+Shift+Return,

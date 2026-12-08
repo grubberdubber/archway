@@ -169,7 +169,7 @@ STUB
   mkdir -p "$dest"
   theme_render jan "$dest"
   assert_file_contains "$dest/starship.toml" '$cmd_duration'
-  assert_file_contains "$dest/starship.toml" 'min_time = 100'
+  assert_file_contains "$dest/starship.toml" 'min_time = 2000'
   # Duration is muted text, never a filled block (it read as a stray widget).
   run grep -F 'format = "[ $duration]($style)"' "$dest/starship.toml"
   assert_eq 0 "$status"
@@ -203,12 +203,24 @@ STUB
   local dest="$SANDBOX/render"
   mkdir -p "$dest"
   theme_render jan "$dest"
-  assert_file_contains "$dest/fzf.sh" "--border-label=' Files '"
+  assert_file_contains "$dest/fzf.sh" "--list-label=' Files '"
+  # Ctrl-T/Alt-C copy fzf-tab's interface colours: green list, magenta preview.
+  assert_file_contains "$dest/fzf.sh" 'list-border:green,list-label:green:bold'
+  assert_file_contains "$dest/fzf.sh" 'preview-border:magenta,preview-label:magenta:bold'
+  assert_file_contains "$dest/fzf.sh" 'pointer:green:bold,bg+:-1:,fg+:green:bold'
   assert_file_contains "$dest/fzf.sh" "--preview-label=' Preview '"
-  assert_file_contains "$dest/fzf.sh" "--border-label=' Directories '"
+  assert_file_contains "$dest/fzf.sh" "--list-label=' Directories '"
   # Ctrl-T marks several paths and previews the selected file.
   assert_file_contains "$dest/fzf.sh" '--multi'
   assert_file_contains "$dest/fzf.sh" 'bat --style=numbers'
+  # Same picker as fzf-tab: Search pane on top, no outer grey frame, no header
+  # line and no `▌` gutter bars.
+  run grep -qF -- '--header' "$dest/fzf.sh"
+  assert_eq 1 "$status"
+  assert_file_contains "$dest/fzf.sh" '--border=none'
+  assert_file_contains "$dest/fzf.sh" '--layout=reverse'
+  assert_file_contains "$dest/fzf.sh" "--input-label=' Search '"
+  assert_file_contains "$dest/fzf.sh" "--gutter ' '"
 }
 
 @test "theme list --names pairs the id with the display name" {

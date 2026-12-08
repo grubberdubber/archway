@@ -1,0 +1,38 @@
+# Security lab — the host side only.
+#
+# This is deliberately NOT an offensive toolkit. It installs the isolation and
+# evidence layer for an authorised lab; the tools themselves live in a Kali or
+# BlackArch container (distrobox) or a disposable VM with snapshots.
+#
+# Burp Suite, Metasploit, BlackArch and wordlist dumps are not here: they are
+# installed by hand, inside the lab, with the licence and scope understood.
+# See docs/security-lab.md.
+
+# Isolation
+distrobox
+podman
+
+# Disposable VMs (malware, Active Directory, Windows targets)
+qemu-full
+libvirt
+virt-manager
+edk2-ovmf
+swtpm
+
+# Network separation
+wireguard-tools
+openvpn
+
+# Evidence and hygiene
+satty
+asciinema
+grim
+slurp
+perl-image-exiftool
+mat2
+mitmproxy
+wireshark-cli
+tcpdump
+
+# Backups that are safe to keep next to the lab
+restic

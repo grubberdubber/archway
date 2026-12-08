@@ -24,13 +24,14 @@ usage() {
 window — state-aware window actions for Hyprland
 
 Usage:
+  window.sh overlay         # float over the layout, centred and translucent (toggle)
   window.sh maximize        # fill the work area, keep the bar visible (toggle)
   window.sh float           # toggle floating
   window.sh center          # centre the floating window
   window.sh --status [--json]
   window.sh --dry-run <action>
 
-Bound to Super+Shift+F (maximize) and Super+Alt+F (floating).
+Bound to Super+Shift+F (overlay) and Super+Alt+F (floating).
 Needs a running Hyprland session (hyprctl) and jq.
 EOF
 }
@@ -51,7 +52,7 @@ while (($#)); do
     --dry-run) DRY_RUN=1 ;;
     --json) JSON=1 ;;
     --status) ACTION=status ;;
-    maximize | float | center)
+    overlay | maximize | float | center)
       ACTION=$1
       ;;
     *)
@@ -106,6 +107,33 @@ dispatch() {
 }
 
 case $ACTION in
+  overlay)
+    # "See what is behind": float the window over the layout at almost the
+    # work-area size and let the compositor's opacity rule for floating windows
+    # show the desktop through it. Pressing the chord again returns the window
+    # to the tiling tree. Absolute resize/move are Lua dispatchers in 0.57.
+    MON=$(hyprctl monitors -j 2> /dev/null |
+      jq -c '[.[] | select(.focused == true)][0]')
+    [[ -n $MON ]] || die 'no focused monitor' 1
+    eval "$(jq -r '"MW=\(.width) MH=\(.height) MX=\(.x) MY=\(.y) ML=\(.reserved[0]) MT=\(.reserved[1]) MR=\(.reserved[2]) MB=\(.reserved[3])"' <<< "$MON")"
+    aw=$((MW - ML - MR))
+    ah=$((MH - MT - MB))
+    tw=$((aw * 94 / 100))
+    th=$((ah * 90 / 100))
+    tx=$((MX + ML + (aw - tw) / 2))
+    ty=$((MY + MT + (ah - th) / 2))
+    read -r cw ch < <(jq -r '.size | @tsv' <<< "$FOCUSED")
+    # Already a large floating window: this is the overlay, so put it back.
+    if [[ $FLOATING == true ]] && ((cw * 100 >= aw * 85)) && ((ch * 100 >= ah * 85)); then
+      dispatch 'hl.dsp.window.float({ action = "toggle" })'
+      ((DRY_RUN)) || printf 'overlay off %s\n' "$CLASS" >&2
+    else
+      [[ $FLOATING == true ]] || dispatch 'hl.dsp.window.float({ action = "toggle" })'
+      dispatch "hl.dsp.window.resize({ x = $tw, y = $th, relative = false })"
+      dispatch "hl.dsp.window.move({ x = $tx, y = $ty, relative = false })"
+      ((DRY_RUN)) || printf 'overlay %s (%sx%s)\n' "$CLASS" "$tw" "$th" >&2
+    fi
+    ;;
   maximize)
     # `mode = "maximized"` toggles by itself and also replaces true fullscreen,
     # so this is one dispatch with no state juggling.

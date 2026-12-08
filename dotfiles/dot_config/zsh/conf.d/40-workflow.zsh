@@ -216,6 +216,88 @@ passgen() {
   print
 }
 
+# Attach to a tmux session, or create it if it does not exist. The prefix is
+# C-b; a bare C-b outside tmux does nothing, so start here first.
+tm() {
+  if (( ! $+commands[tmux] )); then
+    print -u2 -- 'tm: tmux is not installed'
+    return 1
+  fi
+  tmux new-session -A -s "${1:-main}"
+}
+
+# Pick a project from zoxide and jump into its own tmux session. Inside a
+# session it switches the client instead of nesting a second tmux.
+tp() {
+  local dir name
+  if (( ! $+commands[tmux] )); then
+    print -u2 -- 'tp: tmux is not installed'
+    return 1
+  fi
+  if (( $+commands[zoxide] && $+commands[fzf] )); then
+    dir=$(zoxide query -l |
+      fzf --prompt='project> ' --height=50% \
+        --preview 'eza --tree --level=1 --icons=always --color=always -- {} 2>/dev/null' 2> /dev/null) || return 1
+  else
+    print -u2 -- 'tp: zoxide and fzf are required'
+    return 1
+  fi
+  [[ -n $dir ]] || return 1
+  name=${dir:t}
+  if [[ -n ${TMUX-} ]]; then
+    tmux has-session -t "=$name" 2> /dev/null ||
+      tmux new-session -d -s "$name" -c "$dir" || return 1
+    tmux switch-client -t "=$name"
+  else
+    tmux new-session -A -s "$name" -c "$dir"
+  fi
+}
+
+# eng <name>: scaffold an engagement in one command, so recon, scans, loot and
+# notes never end up mixed in $HOME. It creates folders, a direnv file, an empty
+# TARGET and a notes log; it never contacts the target or invents findings.
+eng() {
+  local name=${1:?usage: eng <name>} root dir
+  root=${ARCHWAY_ENG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/engagements}
+  dir="$root/$name"
+  if [[ -e $dir ]]; then
+    print -u2 -- "eng: already exists: $dir"
+    return 1
+  fi
+  mkdir -p -- "$dir"/{recon,scans,loot,notes} || return 1
+  # Captures and loot are credentials-adjacent: keep them private to the user.
+  chmod 700 -- "$dir" || return 1
+  : >| "$dir/TARGET" || return 1
+  {
+    print -r -- "export ENG_NAME='$name'"
+    print -r -- "export ENG_DIR='$dir'"
+  } >| "$dir/.envrc" || return 1
+  {
+    print -r -- "# $name"
+    print -r -- ''
+    print -r -- "- started: $(date -Ins)"
+    print -r -- '- scope: write it in ../TARGET (signed authorisation on file)'
+    print -r -- '- rules: own systems, CTF/lab, or signed client scope only'
+    print -r -- ''
+    print -r -- '## Log'
+  } >| "$dir/notes/log.md" || return 1
+  print -r -- "created $dir"
+  print -r -- '  TARGET      target and scope'
+  print -r -- '  recon/ scans/ loot/ notes/'
+  print -r -- "next: cd $dir && direnv allow && rec"
+}
+
+# One-shot git housekeeping: registers this machine's repositories with the
+# background maintenance timer (gc, commit-graph, prefetch). Runs once per user;
+# `git maintenance stop` undoes it.
+gitmaint() {
+  if (( ! $+commands[git] )); then
+    print -u2 -- 'gitmaint: git is not installed'
+    return 1
+  fi
+  git maintenance start
+}
+
 # Extract by extension instead of remembering the tar flags.
 extract() {
   local file=${1:?usage: extract <archive>}

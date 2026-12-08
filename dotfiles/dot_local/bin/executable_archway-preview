@@ -1,0 +1,90 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# archway-preview — preview used by the fzf pickers (Ctrl-T, Alt-C) and by
+# fzf-tab. Directories print as a tree; files print their git changes first
+# (green added, red removed, yellow status) and then the file itself.
+#
+# Read-only: it never writes, stages or commits anything.
+
+set -u
+
+path=${1:-}
+case $path in
+  -h | --help)
+    printf 'usage: archway-preview <path>\n'
+    printf '\nDirectories print an eza tree. Files print a git diff of their\n'
+    printf 'changes (when inside a repository) followed by a bat preview.\n'
+    exit 0
+    ;;
+  '')
+    printf 'usage: archway-preview <path>\n' >&2
+    exit 2
+    ;;
+esac
+
+[ -e "$path" ] || exit 0
+
+# fzf renders the preview through a pipe, so colour cannot depend on a tty:
+# only NO_COLOR disables it.
+if [ -z "${NO_COLOR:-}" ]; then
+  color=always
+  reset=$(printf '\033[0m')
+  red=$(printf '\033[31m')
+  green=$(printf '\033[32m')
+  yellow=$(printf '\033[33m')
+else
+  color=never
+  reset=''
+  red=''
+  green=''
+  yellow=''
+fi
+
+if [ -d "$path" ]; then
+  if command -v eza > /dev/null 2>&1; then
+    eza --tree --level=2 --icons=always --color="$color" -- "$path"
+  else
+    find "$path" -mindepth 1 -maxdepth 2 | sort
+  fi
+  exit 0
+fi
+
+[ -f "$path" ] || exit 0
+
+dir=$(dirname -- "$path")
+root=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || root=''
+
+if [ -n "$root" ]; then
+  status=$(git -C "$root" status --porcelain -- "$path" 2> /dev/null | head -n 1)
+  case $status in
+    '')
+      ;;
+    '??'*)
+      printf '%snew file (untracked)%s\n\n' "$green" "$reset"
+      ;;
+    *)
+      # Porcelain v1: XY where X is the index and Y the worktree. Both are
+      # shown so a staged-only change is not mistaken for a clean file.
+      printf '%s%s  %s%s\n\n' "$yellow" "$(printf '%s' "$status" | cut -c1-2)" "$path" "$reset"
+      git -C "$root" diff HEAD --color="$color" -- "$path" 2> /dev/null
+      printf '\n'
+      ;;
+  esac
+
+  if [ -f "$root/.gitignore" ] && git -C "$root" check-ignore -q -- "$path" 2> /dev/null; then
+    printf '%signored by .gitignore%s\n\n' "$red" "$reset"
+  fi
+fi
+
+# Inside a repository, ask bat for its `changes` style too: the gutter marks the
+# added and removed lines of that file, which reads faster than the diff alone.
+style=numbers
+if [ -n "$root" ] && command -v git > /dev/null 2>&1; then
+  style=numbers,changes
+fi
+
+if command -v bat > /dev/null 2>&1; then
+  bat --style="$style" --color="$color" --line-range=:120 -- "$path"
+elif command -v sed > /dev/null 2>&1; then
+  sed -n '1,120p' -- "$path"
+fi

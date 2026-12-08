@@ -89,15 +89,16 @@ argument = "0"
 category = "windows"
 description = "Toggle fullscreen"
 
-# Super+Shift+F is "almost fullscreen": the window fills the work area and the
-# bar keeps its icons (true fullscreen is Super+F and paints over it). It
-# toggles: a maximised window goes back to the layout.
+# Super+Shift+F floats the focused window over the layout, centred at almost
+# the work-area size. Floating windows carry the compositor opacity rule, so the
+# desktop stays visible behind the overlay; pressing it again returns the
+# window to the tiling tree. True fullscreen is still Super+F.
 [[keybind]]
-id = "window-maximize"
+id = "window-overlay"
 keys = "super + shift + f"
-command = "$HOME/.local/bin/archway applet window maximize"
+command = "$HOME/.local/bin/archway applet window overlay"
 category = "windows"
-description = "Maximize (keeps the bar visible)"
+description = "Float over the layout (translucent)"
 
 # Floating moved here; Super+Shift+F now maximises.
 [[keybind]]

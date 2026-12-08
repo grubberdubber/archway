@@ -36,6 +36,13 @@ zstd
 # Dotfile engine (ADR-001)
 chezmoi
 
+# System safety net for every profile (AGENTS.md §12.2): snapshots before an
+# upgrade, a firewall policy the user can turn on, and an OOM guard so a build
+# cannot take the session down. Packages only; no service is enabled here.
+snapper
+nftables
+earlyoom
+
 # Shell + prompt + history + navigation
 zsh
 starship

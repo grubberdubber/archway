@@ -412,6 +412,42 @@ JSON
   assert_file_contains "$HOME/dispatch.log" 'fullscreen({ mode = "maximized" })'
 }
 
+_window_overlay_mock() {
+  local floating=${1:-false} w=${2:-1354} h=${3:-726}
+  cat > "$HOME/clients.json" << JSON
+[{"address":"0xabc","class":"kitty","fullscreen":0,"floating":${floating},"focusHistoryID":0,"size":[${w},${h}],"at":[6,36]}]
+JSON
+  cat > "$HOME/monitors.json" << JSON
+[{"name":"LVDS-1","focused":true,"width":1366,"height":768,"x":0,"y":0,"reserved":[0,30,0,0]}]
+JSON
+  mock_cmd hyprctl 'case "$1" in
+    clients) cat "$HOME/clients.json" ;;
+    monitors) cat "$HOME/monitors.json" ;;
+    dispatch) printf "%s\n" "$2" >> "$HOME/dispatch.log" ;;
+  esac'
+}
+
+@test "window overlay floats and centres at almost the work area" {
+  WIN="$ARCHWAY_ROOT/applets/window/window.sh"
+  _window_overlay_mock false
+  run "$WIN" overlay
+  assert_eq 0 "$status"
+  assert_file_contains "$HOME/dispatch.log" 'window.float({ action = "toggle" })'
+  assert_file_contains "$HOME/dispatch.log" 'resize({ x = 1284, y = 664, relative = false })'
+  assert_file_contains "$HOME/dispatch.log" 'move({ x = 41, y = 67, relative = false })'
+}
+
+@test "window overlay returns a large floating window to the tiling tree" {
+  WIN="$ARCHWAY_ROOT/applets/window/window.sh"
+  _window_overlay_mock true 1284 664
+  run "$WIN" overlay
+  assert_eq 0 "$status"
+  assert_contains "$output" "overlay off"
+  assert_file_contains "$HOME/dispatch.log" 'window.float({ action = "toggle" })'
+  run grep -c 'resize(' "$HOME/dispatch.log"
+  assert_eq 1 "$status"
+}
+
 @test "window status reports a maximized window" {
   WIN="$ARCHWAY_ROOT/applets/window/window.sh"
   _window_mock 1

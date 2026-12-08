@@ -37,6 +37,10 @@ profile_manifests() {
 manifest_packages() {
   local id=$1
   local file="$PACKAGES_DIR/$id.txt"
+  # Optional manifests live under packages/optional/ and are referenced by the
+  # same id (`security-lab`, `dev-productivity`), so a profile can opt into
+  # them without moving files around.
+  [[ -r $file ]] || file="$PACKAGES_DIR/optional/$id.txt"
   [[ -r $file ]] || die "unknown package manifest: $id" "$EX_PREFLIGHT"
   sed -e 's/#.*//' -e 's/[[:space:]]//g' "$file" | grep -v '^$' || true
 }

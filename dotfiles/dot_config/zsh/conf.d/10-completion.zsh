@@ -2,14 +2,20 @@
 # Completion: initialised once, cached, then augmented by carapace.
 
 autoload -Uz compinit
-if [[ -n "$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION" &&
-  "$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION" -nt "${ZDOTDIR:-$HOME/.config/zsh}/.zshrc" ]]; then
-  compinit -C -d "$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION"
+# Reuse the dump when it exists: a full compinit costs ~200 ms on every shell.
+# The dump is rebuilt after a zsh update (`$ZSH_VERSION` is part of the name)
+# or when the cache directory is cleaned.
+_archway_compdump="$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION"
+if [[ -f $_archway_compdump ]]; then
+  compinit -C -d "$_archway_compdump"
 else
-  compinit -d "$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION"
+  compinit -d "$_archway_compdump"
 fi
+unset _archway_compdump
 
-zstyle ':completion:*' menu select
+# No zsh menu: fzf-tab owns the picker. The menu would draw its own list
+# underneath while fzf is open, and Tab selects the highlighted entry.
+zstyle ':completion:*' menu no
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' group-name ''

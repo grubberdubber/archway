@@ -23,6 +23,10 @@ vendored here unless stated.
   homage to Material You, not a reproduction of Google or Android branding.
 - **Fonts**: none are redistributed. Archway references system packages
   (`ttf-jetbrains-mono-nerd`, `ttf-inter`/`noto-fonts`, `noto-fonts-emoji`).
+- **Mouse cursor**: Qogirr-Dark, by vinceliuice ([Qogir](https://github.com/vinceliuice/Qogir-icon-theme),
+  GPL-3.0), repacked by gh0stzk for his dotfiles. Archway does not ship the
+  artwork; it only sets `XCURSOR_THEME` to the name, and the user installs the
+  theme.
 - **Wallpapers**: none are shipped in v0.1.0. Contributions must be original or
   licensed compatibly and recorded here before inclusion.
 
