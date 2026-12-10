@@ -484,3 +484,67 @@ print("palette ok")
   run grep -c hyprland.conf "$MANAGED_MANIFEST"
   assert_eq 1 "$status"
 }
+
+@test "pruning accepts a chezmoi source with an executable_ attribute" {
+  # `executable_pre-commit` installs as `pre-commit`. The reverse mapping is the
+  # base name, so pruning must also accept the attribute-prefixed source; a
+  # plain existence check would delete a hook that is working.
+  assert_eq "$ARCHWAY_ROOT/dotfiles/dot_config/git/hooks/pre-commit" \
+    "$(dotfiles_target_source "$HOME/.config/git/hooks/pre-commit")"
+  run dotfiles_source_exists "$ARCHWAY_ROOT/dotfiles/dot_config/git/hooks/pre-commit"
+  assert_eq 0 "$status"
+  run dotfiles_source_exists "$ARCHWAY_ROOT/dotfiles/dot_config/git/hooks/removed-hook"
+  assert_eq 1 "$status"
+}
+
+@test "git signs commits and routes every repository through one hook dir" {
+  local cfg="$ARCHWAY_ROOT/dotfiles/dot_config/git/config"
+  assert_file_contains "$cfg" "hooksPath = ~/.config/git/hooks"
+  assert_file_contains "$cfg" "gpgsign = true"
+  assert_file_contains "$cfg" "format = ssh"
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/git/hooks/executable_pre-commit" \
+    "gitleaks protect --staged"
+}
+
+@test "direnv refuses a half-loaded project environment" {
+  local cfg="$ARCHWAY_ROOT/dotfiles/dot_config/direnv/direnv.toml"
+  assert_file_contains "$cfg" "strict_env = true"
+  assert_file_contains "$cfg" "disable_stdin = true"
+}
+
+@test "toolchain defaults are pinned in the files the tools actually read" {
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_cargo/config.toml" "mold"
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_cargo/config.toml" "sccache"
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_npmrc" "engine-strict=true"
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/ruff/ruff.toml" '"S"'
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/uv/uv.toml" 'link-mode = "clone"'
+}
+
+@test "security helpers archive scans and never open a listener" {
+  command -v zsh > /dev/null || skip "zsh is not installed in this environment"
+  local helpers="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/45-security.zsh"
+  run zsh -n "$helpers"
+  assert_eq 0 "$status"
+  assert_file_contains "$helpers" '-oA'
+  assert_file_contains "$helpers" '-of json'
+  assert_file_contains "$helpers" 'bubblewrap is required'
+  run grep -n '0\.0\.0\.0' "$helpers"
+  assert_eq 1 "$status"
+  run grep -n 'sudo' "$helpers"
+  assert_eq 1 "$status"
+}
+
+@test "eng scaffolds scans, evidence and a report skeleton" {
+  command -v zsh > /dev/null || skip "zsh is not installed in this environment"
+  local wf="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/40-workflow.zsh"
+  run zsh -f -c 'source "$1"; ARCHWAY_ENG_DIR="$2"; eng acme' _ "$wf" "$SANDBOX/engs"
+  assert_eq 0 "$status"
+  local d
+  for d in recon scans loot notes evidence; do
+    [[ -d $SANDBOX/engs/acme/$d ]] || fail "missing directory: $d"
+  done
+  assert_file_contains "$SANDBOX/engs/acme/.envrc" 'use mise'
+  assert_file_contains "$SANDBOX/engs/acme/.envrc" 'WORDLISTS'
+  assert_file_contains "$SANDBOX/engs/acme/report.md" '## Findings'
+  assert_file_contains "$SANDBOX/engs/acme/notes/log.md" '## Log'
+}

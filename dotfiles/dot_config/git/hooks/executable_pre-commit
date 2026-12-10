@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Global pre-commit hook (core.hooksPath = ~/.config/git/hooks).
+#
+# It runs for every repository on this machine, including ones with no
+# configuration of their own, and it only does one thing: refuse to commit a
+# secret. It never formats, lints or rewrites staged content — those belong to
+# each project's own tooling.
+#
+# Bypass deliberately, with `git commit --no-verify`, only after looking at the
+# finding. gitleaks is a detection tool, not a guarantee.
+set -Eeuo pipefail
+
+# No gitleaks (fresh machine, CI image): stay out of the way instead of blocking
+# every commit on a missing binary.
+if ! command -v gitleaks > /dev/null 2>&1; then
+  exit 0
+fi
+
+# Worktree root, so the scan covers the repository and not the hook's cwd.
+root=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0
+
+# --staged scans exactly what the commit will contain, including a secret added
+# in an earlier commit and staged again after being removed from the worktree.
+if ! gitleaks protect --staged --redact --no-banner --source "$root" > /tmp/gitleaks.$$ 2>&1; then
+  printf 'pre-commit: gitleaks found a possible secret; commit blocked.\n\n' >&2
+  cat /tmp/gitleaks.$$ >&2
+  rm -f /tmp/gitleaks.$$
+  printf '\nIf it is a false positive, annotate it in .gitleaks.toml or use\n' >&2
+  printf '`git commit --no-verify` after reading the finding.\n' >&2
+  exit 1
+fi
+rm -f /tmp/gitleaks.$$

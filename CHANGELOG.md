@@ -9,6 +9,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `archway restic init|backup|snapshots|restore|check|timer|status`: encrypted,
+  incremental backups of `~/.config/archway`, the engagements directory and
+  `~/notes`. The repository path and the *path* to the password file live in
+  `~/.config/archway/restic.conf` (0600); the password is read by restic itself.
+  `restic timer install` enables a daily, persistent user timer. `restore`
+  always requires `--target`, so nothing lands in `$HOME` implicitly.
+- `archway export` / `archway import`: a secret-free snapshot (theme, profile,
+  restic layout, `pacman -Qqen`/`-Qqem`, public keys) for moving to a new
+  machine. Import refuses archive entries outside the extraction directory and
+  backs up what it replaces.
+- `archway doctor` now also reports firewall state, `~/.ssh` permissions, LUKS,
+  the global gitleaks hook, SSH commit signing, the restic timer and wireshark
+  capture privileges, all as warnings.
+- Global `pre-commit` hook (`core.hooksPath`) running `gitleaks protect
+  --staged`: no repository on the machine can commit a secret by accident, even
+  one with no tooling of its own. Commits and tags are signed with the SSH key
+  (`gpg.format = ssh`); `docs/git.md` covers registration, `ed25519-sk` and the
+  bypass policy.
+- direnv (`strict_env`, no stdin, 5 s timeout) with a guarded zsh hook, plus
+  `use mise` in every engagement's `.envrc`.
+- New zsh helpers: `scan` always archives with `-oA` into the engagement,
+  `fuzz` writes ffuf JSON into `scans/`, `note` appends a timestamped line,
+  `evidence` captures and annotates into `evidence/`, `jail`/`jail -n` run
+  untrusted binaries under bubblewrap, `hashcat` keeps potfile and sessions in
+  `~/.local/share/hashcat`, and `jerr`/`jfollow`/`junit`/`nightlight`/
+  `backup-status` cover the day-to-day system work.
+- `eng` gained `list`, `use`, `status`, `scans/`, `evidence/`, `report.md` and an
+  `.envrc` with `WORDLISTS`; it still refuses to overwrite an engagement.
+- New applets: `vpn` (NetworkManager lab profiles pinned to never-default),
+  `lab` (one `lab-*` distrobox per engagement), `scratchpad` (Hyprland special
+  workspaces for a terminal and the notes editor), `notes` (one Markdown file per
+  day, per engagement) and `nightlight` (hyprsunset toggle).
+- Firefox lab profile: `archway applet firefox lab` creates
+  `archway-lab`, routes it through Burp/ZAP and imports a CA into that profile
+  only; the daily profile is untouched.
+- Keybinds: `Super+grave` and `Super+Shift+grave` (scratchpads), `Super+Alt+O`
+  (today's note), `Super+Shift+V` (VPN), `Super+Alt+D` (lab containers),
+  `Super+Alt+T` (night light), `Super+Alt+B` (lab browser).
+- Toolchain defaults: `ruff.toml`, `uv.toml`, `~/.cargo/config.toml` (mold,
+  opt-in sccache), `~/.npmrc` with `engine-strict`.
+- espanso snippets for dates, a finding skeleton and long lab commands.
+- Wireshark display-filter bookmarks, proxychains with `proxy_dns`, and an
+  ffufrc with conservative threads and filtering.
+- Docs: `docs/git.md`, `docs/backups.md`, `docs/hardening.md`,
+  `docs/workflow.md`, and the security-lab guide now covers lab containers, the
+  VPN applet, capture privileges and restic.
+
 - All three pickers show one title band just below the search bar, with text
   and border in `#FF2E9F`: `fzf-tab` fills it from the completion description
   (`filename`, `directory`, `modified file`, …) and Ctrl-T/Alt-C use a fixed

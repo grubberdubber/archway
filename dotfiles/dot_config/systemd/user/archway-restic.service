@@ -1,0 +1,14 @@
+[Unit]
+Description=Archway encrypted backup (restic)
+# The backup is a network+disk job: do not start it on battery-critical power
+# or while the machine is about to suspend. Failing here is fine; the timer is
+# persistent and retries on the next boot.
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/archway restic backup --quiet
+# A hung repository must not hold the timer forever.
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle

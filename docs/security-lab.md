@@ -66,10 +66,84 @@ config.yaml` selects the console palette and loads
 changes with it; no addon edit and no opaque background. Terminal, mitmproxy,
 fzf and the rest of the stack share one palette.
 
+## Per-engagement lab containers
+
+```sh
+lab create acme --image docker.io/kalilinux/kali-rolling
+lab enter acme
+```
+
+`lab` only sees containers it created (`lab-*`), validates the name, never runs
+`sudo` and asks you to type the container name before deleting it. Tools
+installed inside are removed with the container; the host stays clean. Use one
+container per engagement so a client's artefacts do not mix.
+
+## Lab VPN without a default route
+
+```sh
+vpn              # list profiles
+vpn up acme      # pin ipv4/ipv6 never-default, then connect
+vpn down acme
+```
+
+Pinning never-default is the point: a lab tunnel that becomes the default route
+sends every download and browser tab through the client network. The applet
+modifies the NetworkManager profile before connecting; `--allow-default-route`
+leaves NetworkManager alone.
+
+## Capture without root, and filters per case
+
+```sh
+sudo usermod -aG wireshark "$USER"   # log out and back in
+```
+
+The filters in `~/.config/wireshark/dfilters` appear as bookmarks: HTTP, DNS,
+TLS, SMB, Kerberos, LDAP, RDP, clear-text credentials and a SYN-only beaconing
+heuristic. A pacman upgrade does not remove a group; see
+[hardening.md](hardening.md) for the `setcap` alternative.
+
+## Fuzzing defaults
+
+`~/.config/ffuf/ffufrc` sets 40 threads, a 10 s timeout, depth-2 recursion,
+extension lists and 404/empty filtering. `fuzz <url>` wraps ffuf so every run
+lands in `scans/fuzz-<stamp>.json` inside the engagement instead of scrolling
+away in a terminal.
+
+## proxychains without surprises
+
+`~/.proxychains/proxychains.conf` uses `strict_chain` with `proxy_dns`, pointing
+at a local Burp/ZAP listener; Tor and a jump host are commented examples. DNS is
+resolved at the proxy, so the target never sees a query from this host.
+
+## Notes and evidence in the engagement
+
+```sh
+note "admin panel reachable without auth"   # notes/<today>.md
+scan 10.10.10.5 -sV -sC                     # scans/<target>-<stamp>.{nmap,xml,gnmap}
+evidence                                    # evidence/<stamp>.png, annotated
+```
+
+`eng <name>` creates `report.md` with a finding skeleton and the `.envrc` that
+sets `ENG_DIR`, `use mise` and `WORDLISTS`. `eng use <name>` activates it in the
+current shell.
+
 ## Evidence workflow
 
-1. `satty` to annotate a screenshot, `grim -g "$(slurp)"` for the capture.
+1. `satty` to annotate a screenshot, `grim -g "$(slurp)"` (or `evidence`) for
+   the capture.
 2. `asciinema rec` (or `rec` from the shell) for a terminal session.
-3. Markdown notes in the project repository, then `typst` or `pandoc-cli` for the
+3. Markdown notes in the engagement, then `typst` or `pandoc-cli` for the
    report.
 4. `sha256sum` every artefact and store the hashes in the note.
+
+## Backups of the whole lab
+
+```sh
+archway restic init --repo /run/media/you/vault/archway \
+  --password-file ~/.config/restic/password
+archway restic timer install
+```
+
+The engagements directory, notes and Archway config are encrypted and
+incremental; the restic password is never stored by Archway. See
+[backups.md](backups.md).

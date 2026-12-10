@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily Archway backup
+
+[Timer]
+# Daily, with a randomised delay so several machines do not hit the same
+# repository at the same second. Persistent=true catches up after a shutdown.
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+AccuracySec=1m
+
+[Install]
+WantedBy=timers.target

@@ -40,6 +40,7 @@
 
 [tag]
 	sort = version:refname
+	gpgsign = true
 
 [color]
 	ui = auto
@@ -52,6 +53,10 @@
 	# makes git fall back to its built-in pager instead of failing.
 	pager = delta
 	editor = nvim
+	# One hook directory for every repository on this machine: the gitleaks
+	# pre-commit hook refuses a secret even in a repo that has no tooling of its
+	# own. Per-repository hooks still win when a project sets its own path.
+	hooksPath = ~/.config/git/hooks
 	autocrlf = input
 	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
 
@@ -76,12 +81,13 @@
 
 [commit]
 	verbose = true
+	# Signed by default, using the SSH key instead of a GPG keyring: GitHub
+	# verifies it as "Verified" once the public key is uploaded as a signing key.
+	# Set it once per identity:
+	#   git config --global user.signingkey ~/.ssh/id_ed25519.pub
+	# `archway doctor` warns while gpgsign is on and no signing key is set, so a
+	# missing key fails in doctor instead of at the next commit.
+	gpgsign = true
 
-# Sign commits when a key exists. Uncomment after `git config user.signingkey`
-# is set (Archway documents the SSH-key workflow in docs/git.md):
-# [commit]
-# 	gpgsign = true
-# [tag]
-# 	gpgsign = true
-# [gpg]
-# 	format = ssh
+[gpg]
+	format = ssh

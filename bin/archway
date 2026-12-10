@@ -37,6 +37,8 @@ source "$ARCHWAY_ROOT/lib/doctor.sh"
 source "$ARCHWAY_ROOT/lib/install.sh"
 # shellcheck source=update.sh
 source "$ARCHWAY_ROOT/lib/update.sh"
+# shellcheck source=restic.sh
+source "$ARCHWAY_ROOT/lib/restic.sh"
 # shellcheck source=commands.sh
 source "$ARCHWAY_ROOT/lib/commands.sh"
 
@@ -57,8 +59,11 @@ Commands:
   keys          list | search | generate | validate | check
   applet        run a bundled applet (android-mount, screenshot, power, ...)
   pkg           list | why | export | check
-  backup        create | list
+  backup        create | list (config snapshots)
   restore       restore a specific backup
+  restic        init | backup | snapshots | restore | timer (encrypted, off-site)
+  export        secret-free snapshot of this machine's Archway
+  import        apply an exported snapshot
   uninstall     remove only what Archway manages
   pin           pin this host to a version
   version       print version, commit, channel, host, profile, theme
@@ -97,6 +102,9 @@ dispatch() {
     pkg) cmd_pkg "$@" ;;
     backup) cmd_backup "$@" ;;
     restore) cmd_restore "$@" ;;
+    restic) cmd_restic "$@" ;;
+    export) cmd_export "$@" ;;
+    import) cmd_import "$@" ;;
     uninstall) cmd_uninstall "$@" ;;
     pin) cmd_pin "$@" ;;
     applet) cmd_applet "$@" ;;
@@ -123,7 +131,7 @@ dispatch() {
 
 needs_lock() {
   case $1 in
-    install | update | self-update | rollback | restore | uninstall | backup | pin | theme | nvim)
+    install | update | self-update | rollback | restore | restic | import | uninstall | backup | pin | theme | nvim)
       return 0
       ;;
   esac

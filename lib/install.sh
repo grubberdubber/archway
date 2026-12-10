@@ -93,6 +93,21 @@ dotfiles_target_source() {
   printf '%s/%s' "$DOTFILES_SRC" "$dir"
 }
 
+# chezmoi stores the executable bit (and the private/readonly bits) as a
+# filename attribute: `executable_pre-commit` installs as `pre-commit`. The
+# reverse mapping therefore has several valid answers, and stale pruning must
+# accept any of them or it deletes a hook that is working.
+dotfiles_source_exists() {
+  local src=$1 dir base prefix
+  [[ -e $src || -e $src.tmpl ]] && return 0
+  dir=$(dirname -- "$src")
+  base=$(basename -- "$src")
+  for prefix in executable_ private_ readonly_ empty_ symlink_ literal_ exact_; do
+    [[ -e $dir/$prefix$base || -e $dir/$prefix$base.tmpl ]] && return 0
+  done
+  return 1
+}
+
 dotfiles_prune_stale() {
   [[ -r $MANAGED_MANIFEST ]] || return 0
   local path origin stamp src
@@ -103,7 +118,7 @@ dotfiles_prune_stale() {
       keep+=("$path"$'\t'"$origin"$'\t'"$stamp")
       continue
     fi
-    if [[ -e $src || -e $src.tmpl ]]; then
+    if dotfiles_source_exists "$src"; then
       keep+=("$path"$'\t'"$origin"$'\t'"$stamp")
       continue
     fi

@@ -337,6 +337,144 @@ cmd_pin() {
   ok "pinned to v$version; 'archway update' will respect this pin"
 }
 
+# -------------------------------------------------------------- export -----
+# A portable, secret-free snapshot of "this machine's Archway": the choice of
+# theme/profile, the restic layout (paths only), the package list and the public
+# keys. Private keys, passwords and histories are never included; that is what
+# makes the archive safe to move in a bag or over a chat.
+cmd_export() {
+  parse_common_flags "$@"
+  require_not_root
+  local to=''
+  while ((${#ARGS[@]})); do
+    case ${ARGS[0]} in
+      --to)
+        to=$(need_value --to "${ARGS[1]:-}")
+        ARGS=("${ARGS[@]:2}")
+        ;;
+      *) die "export: unexpected argument '${ARGS[0]}'" "$EX_USAGE" ;;
+    esac
+  done
+
+  local out=${to:-$PWD/archway-export-$(host_name)-$(date +%Y%m%d).tar.gz}
+  local tmp
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/archway-export.XXXXXX")
+  # shellcheck disable=SC2064
+  trap "rm -rf -- '$tmp'" EXIT
+
+  (umask 077 && mkdir -p -- "$tmp/packages" "$tmp/ssh")
+  local f
+  for f in theme.toml config.conf restic.conf; do
+    [[ -r $CONFIG_DIR/$f ]] && cp -- "$CONFIG_DIR/$f" "$tmp/$f"
+  done
+  if have pacman; then
+    pacman -Qqen > "$tmp/packages/official.txt" 2> /dev/null || true
+    pacman -Qqem > "$tmp/packages/aur.txt" 2> /dev/null || true
+  fi
+  for f in "$HOME"/.ssh/*.pub; do
+    [[ -e $f ]] || continue
+    cp -- "$f" "$tmp/ssh/" 2> /dev/null || true
+  done
+  {
+    printf 'archway=%s\n' "$(archway_version)"
+    printf 'commit=%s\n' "$(archway_commit)"
+    printf 'host=%s\n' "$(host_name)"
+    printf 'created=%s\n' "$(now_iso)"
+    printf 'profile=%s\n' "$(current_profile)"
+    printf 'theme=%s\n' "$(current_theme)"
+  } > "$tmp/meta.conf"
+
+  if ((DRY_RUN)); then
+    ui_note "[dry-run] would write $out with: $(cd "$tmp" && find . -type f | sort | tr '\n' ' ')"
+    return 0
+  fi
+  ensure_dirs "$(dirname -- "$out")"
+  tar -czf "$out" -C "$tmp" . || die "could not write $out" "$EX_FAIL"
+  chmod 600 -- "$out"
+  ok "exported to $out"
+  ui_note "contains theme, profile, restic paths, package lists and public keys only"
+  ui_note "restore on the new machine: archway import --from $out"
+}
+
+cmd_import() {
+  parse_common_flags "$@"
+  require_not_root
+  local from=''
+  while ((${#ARGS[@]})); do
+    case ${ARGS[0]} in
+      --from)
+        from=$(need_value --from "${ARGS[1]:-}")
+        ARGS=("${ARGS[@]:2}")
+        ;;
+      *) die "import: unexpected argument '${ARGS[0]}'" "$EX_USAGE" ;;
+    esac
+  done
+  [[ -n $from ]] || die "usage: archway import --from <archive.tar.gz>" "$EX_USAGE"
+  [[ -r $from ]] || die "cannot read $from" "$EX_USAGE"
+
+  # Refuse an archive that could write outside the extraction directory.
+  local entry
+  while IFS= read -r entry; do
+    case $entry in
+      /* | ../* | */../*)
+        die "refusing archive entry outside the target: $entry" "$EX_PREFLIGHT"
+        ;;
+    esac
+  done < <(tar -tzf "$from")
+
+  local tmp
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/archway-import.XXXXXX")
+  # shellcheck disable=SC2064
+  trap "rm -rf -- '$tmp'" EXIT
+  tar -xzf "$from" -C "$tmp" || die "could not extract $from" "$EX_FAIL"
+
+  ui_header "Import"
+  [[ -r $tmp/meta.conf ]] && ui_kv "source" "$(sed -n 's/^host=//p' "$tmp/meta.conf") ($(sed -n 's/^created=//p' "$tmp/meta.conf"))"
+  confirm "Apply this configuration to $(host_name)?" || die "import cancelled" "$EX_CANCELLED"
+
+  local f dst
+  for f in theme.toml config.conf restic.conf; do
+    [[ -r $tmp/$f ]] || continue
+    dst="$CONFIG_DIR/$f"
+    backup_file "$dst" || true
+    ensure_dirs "$CONFIG_DIR"
+    ((DRY_RUN)) && {
+      ui_note "[dry-run] copy $f -> $dst"
+      continue
+    }
+    install -m 600 -- "$tmp/$f" "$dst"
+    ok "imported $f"
+  done
+
+  local pub
+  for pub in "$tmp"/ssh/*.pub; do
+    [[ -r $pub ]] || continue
+    dst="$HOME/.ssh/${pub:t}"
+    ensure_dirs "$HOME/.ssh"
+    if [[ -e $dst ]]; then
+      ui_note "kept existing ${pub:t}"
+      continue
+    fi
+    ((DRY_RUN)) && {
+      ui_note "[dry-run] install ${pub:t}"
+      continue
+    }
+    install -m 644 -- "$pub" "$dst"
+    ok "public key ${pub:t}"
+  done
+
+  if [[ -r $tmp/packages/official.txt ]]; then
+    ensure_dirs "$CONFIG_DIR/imported"
+    if ((! DRY_RUN)); then
+      cp -- "$tmp/packages/official.txt" "$CONFIG_DIR/imported/packages-official.txt"
+      [[ -r $tmp/packages/aur.txt ]] && cp -- "$tmp/packages/aur.txt" "$CONFIG_DIR/imported/packages-aur.txt"
+    fi
+    ui_note "package lists in $CONFIG_DIR/imported/ (install them with pacman -S --needed)"
+  fi
+
+  ok "import complete"
+}
+
 # ------------------------------------------------------------- uninstall ----
 cmd_uninstall() {
   parse_common_flags "$@"

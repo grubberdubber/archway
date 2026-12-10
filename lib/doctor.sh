@@ -261,6 +261,67 @@ doctor_run() {
     doctor_add "nvim.theme_hook" warn "missing; run 'archway theme set android-mount'"
   fi
 
+  # 9. Workflow safety. These are warnings, never failures: a laptop without a
+  # firewall is a bad day, not a broken desktop.
+  local ssh_dir="$HOME/.ssh" ssh_mode
+  if [[ -d $ssh_dir ]]; then
+    ssh_mode=$(stat -c '%a' -- "$ssh_dir" 2> /dev/null || true)
+    if [[ -n $ssh_mode ]] && ((8#$ssh_mode & 8#077)); then
+      doctor_add "ssh.perms" warn "$ssh_dir is $ssh_mode; it must be 700"
+    else
+      doctor_add "ssh.perms" ok "$HOME/.ssh is 700"
+    fi
+  fi
+
+  if systemctl is-active --quiet nftables 2> /dev/null || systemctl is-active --quiet ufw 2> /dev/null; then
+    doctor_add "firewall" ok "nftables/ufw active"
+  else
+    doctor_add "firewall" warn "no firewall service active (docs/hardening.md)"
+  fi
+
+  if have lsblk && lsblk -o TYPE 2> /dev/null | grep -qx crypt; then
+    doctor_add "disk.encryption" ok "dm-crypt/LUKS present"
+  else
+    doctor_add "disk.encryption" warn "no dm-crypt device found"
+  fi
+
+  if [[ -x $XDG_CONFIG_HOME/git/hooks/pre-commit ]]; then
+    if have gitleaks; then
+      doctor_add "git.hooks" ok "global gitleaks pre-commit hook"
+    else
+      doctor_add "git.hooks" warn "hook installed but gitleaks is missing"
+    fi
+  else
+    doctor_add "git.hooks" warn "no global pre-commit hook (run 'archway install')"
+  fi
+
+  local sign_on sign_key
+  sign_on=$(git config --get commit.gpgsign 2> /dev/null || true)
+  sign_key=$(git config --get user.signingkey 2> /dev/null || true)
+  if [[ $sign_on == true && -z $sign_key ]]; then
+    doctor_add "git.signing" warn "commit.gpgsign on but user.signingkey unset (docs/git.md)"
+  elif [[ $sign_on == true ]]; then
+    doctor_add "git.signing" ok "SSH-signed commits enabled"
+  else
+    doctor_add "git.signing" ok "commit signing off"
+  fi
+
+  if systemctl --user is-active --quiet archway-restic.timer 2> /dev/null; then
+    doctor_add "backup" ok "archway-restic.timer active"
+  elif [[ -r $CONFIG_DIR/restic.conf ]]; then
+    doctor_add "backup" warn "restic configured, timer stopped (archway restic timer install)"
+  else
+    doctor_add "backup" warn "no encrypted backup yet (archway restic init)"
+  fi
+
+  if have dumpcap; then
+    if id -nG 2> /dev/null | tr ' ' '\n' | grep -qx wireshark; then
+      doctor_add "wireshark" ok "capture without root"
+    else
+      doctor_add "wireshark" warn "not in the wireshark group (docs/security-lab.md)"
+    fi
+  fi
+
   doctor_report
 }
 
