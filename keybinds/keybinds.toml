@@ -47,6 +47,13 @@ category = "apps"
 description = "File manager (yazi, TUI)"
 
 [[keybind]]
+id = "recent-files"
+keys = "super + r"
+command = "thunar recent:///"
+category = "apps"
+description = "Recently used files (Thunar Recent)"
+
+[[keybind]]
 id = "terminal-picker"
 keys = "super + ctrl + Return"
 command = "$HOME/.local/bin/archway applet terminal --pick"

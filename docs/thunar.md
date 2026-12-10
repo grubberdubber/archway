@@ -35,6 +35,15 @@ drift, so it was removed. The context-menu actions still live in
 | `misc-always-show-tabs` | `true` | `Ctrl+T` and `Ctrl+Page_Up/Down` get a visible target |
 | `misc-single-click` | `false` | a trackpad tap should select, not open |
 
+## Recent files
+
+Thunar ships a `Recent` location (`recent:///`) fed by the GTK recent manager:
+Open, Save and download dialogs register their files there, and it is the
+fastest way back to the folder you were working in this morning. `Super+R`
+opens it directly; inside Thunar it is also in the Go menu, and the *Shortcuts*
+side pane lists it alongside Desktop, Downloads and Documents when you switch
+the pane with the View menu.
+
 ## Colours
 
 GTK apps start from a neutral dark base and are recoloured by the generated

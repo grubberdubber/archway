@@ -13,6 +13,7 @@ Press `Super + /` at any time to open this list in a floating terminal.
 | `super + d` | Application launcher | `rofi -show drun` |
 | `super + e` | File manager (Thunar) | `thunar` |
 | `super + alt + e` | File manager (yazi, TUI) | `kitty --class floating-term -e yazi` |
+| `super + r` | Recently used files (Thunar Recent) | `thunar recent:///` |
 | `super + ctrl + Return` | Choose the default terminal | `$HOME/.local/bin/archway applet terminal --pick` |
 | `super + b` | Web browser | `${BROWSER:-firefox}` |
 | `super + shift + p` | Run a command (archway, system tools) | `rofi -show run -display-name 'Archway'` |

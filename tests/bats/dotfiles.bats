@@ -141,6 +141,10 @@ teardown() {
   [[ ! -e $ARCHWAY_ROOT/dotfiles/dot_config/Thunar/thunar.xml ]]
   # GTK apps start from a neutral dark base so the palette wins everywhere.
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'GTK_THEME", "Adwaita:dark'
+  # Recent locations are one keypress away, and the generated cheatsheet agrees.
+  assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'id = "recent-files"'
+  assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'thunar recent:///'
+  assert_file_contains "$ARCHWAY_ROOT/docs/keybinds.md" 'thunar recent:///'
 }
 
 @test "Thunar custom actions cover developer and analyst workflows" {

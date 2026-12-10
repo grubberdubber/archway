@@ -546,6 +546,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Super+R` opens Thunar's `Recent` location (`recent:///`), the list of
+  files registered by GTK's recent manager, so the folder you were working in
+  is one keypress away. It is also in Thunar's Go menu and in the Shortcuts
+  side pane.
 - Thunar keeps the navigation it had: the side pane is the **tree** (arrow
   keys walk the hierarchy, so a Desktop folder is one keypress away), the
   separator starts at 180px, the list keeps the name sort and the full details
