@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `fzf-tab` shows one header line naming what is being completed (`Files`,
+  `Directories`, `Commands`, …), including when there is a single group, so the
+  top of the list says what you are choosing between.
+- `network.sh --remember` (and the *Keep saved passwords* row in the network
+  menu) sets `wifi-sec.psk-flags 0` on saved Wi-Fi profiles, so the PSK lives in
+  NetworkManager's root-owned connection file instead of an agent the Hyprland
+  session does not run. Connecting from the menu remembers the network
+  automatically; `docs/network.md` explains the trade-off and how to revert.
+
 - `archway-preview` feeds the Ctrl-T, Alt-C and fzf-tab previews: `eza` trees
   for directories and, for files inside a repository, the git diff with a
   yellow status, green additions and red deletions before the content, plus
@@ -41,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gutter so fzf no longer paints `▌` bars down the list. Alt-C maps
   `Tab`/`Shift-Tab` to down/up, and Ctrl-T binds `tab:toggle+down` with
   `btab:up+toggle` so going back unmarks instead of marking the line below.
+  All three pickers draw the search prompt as a bold `>` in the theme primary
+  (`fzf-tab` now inherits the theme opts), and `--info=hidden` drops the counter
+  with its `<` still-loading marker.
 - Global git ignore at `~/.config/git/ignore`: `.env` and variants (an example
   file stays visible), `.venv/`, `.direnv/`, swap files and OS noise.
 - The `developer` profile (through `official-core`) installs `snapper`,
@@ -529,6 +541,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   trackpad, classic wheel direction on mice (`hl.device` rule included).
 
 ### Fixed
+
+- Thunar settings have a single source again: the stale
+  `dot_config/Thunar/thunar.xml` (which Thunar never read and whose values
+  contradicted the xfconf channel) is gone. The xfconf channel now disables
+  client-side decorations, keeps thumbnails local-only (the list repaint was
+  the flicker) and uses a 1080x640 window that fits a 1366x768 screen with the
+  WM border.
+- GTK apps start from `GTK_THEME=Adwaita:dark` and are recoloured by the
+  generated `archway.css`; Thunar, file choosers opened from a browser and
+  portals no longer mix the previous GTK theme's colours with the palette. The
+  stylesheet also covers the paned handle, status bar, notebook tabs and list
+  rows.
+- The Mitmproxy addon's `__pycache__` was committed and would have been
+  deployed into `~/.config`; it is gone and `__pycache__/`, `*.pyc`/`*.pyo`
+  are ignored.
 
 - Path arguments complete again under `fzf-tab`: carapace returns candidates
   without the typed prefix, which left the picker empty, so it is now opt-in

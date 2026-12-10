@@ -1,13 +1,46 @@
 # Thunar
 
-Thunar is configured as a keyboard-first file manager: details view, ISO dates,
-folders first, no image-preview pane, no client-side decorations (the window
-manager draws the border), and the actions below in the context menu.
+Thunar is the GUI file manager (`Super+E`); `Super+Alt+E` opens yazi in a
+floating terminal. It is configured as a keyboard-first details view: ISO dates,
+folders first, no image-preview pane, no client-side decorations, and a window
+that fits the reference 1366x768 screen.
 
-Settings live in `dotfiles/dot_config/Thunar/thunar.xml`; the context-menu
-actions live in `dotfiles/dot_config/Thunar/uca.xml`. Both are installed by
-`chezmoi`, so a new machine gets the same behaviour without clicking through
-preferences.
+## One source of truth
+
+Thunar 4.18+ keeps its state in the **xfconf channel**
+`~/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml`. That file is the only
+place settings live:
+
+`dotfiles/dot_config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml`
+
+An older `dotfiles/dot_config/Thunar/thunar.xml` used to ship a second copy with
+different values (thumbnails `ALWAYS` vs `LOCAL_ONLY`, location bar entry vs
+buttons, two different window sizes). Thunar never read it; it only created
+drift, so it was removed. The context-menu actions still live in
+`dotfiles/dot_config/Thunar/uca.xml`.
+
+## What is tuned, and why
+
+| Key | Value | Reason |
+|---|---|---|
+| view | details, folders first, ISO dates | files are read, not browsed by icon |
+| `last-window-width/height` | 1080x640 | 1180x720 plus the WM border overflowed a 768p screen |
+| `misc-use-csd` | `false` | Hyprland draws the border; a GTK headerbar ignored the palette and left a light strip |
+| `misc-thumbnail-mode` | `LOCAL_ONLY` | `ALWAYS` repaints the list while thumbnails arrive (the flicker) and runs tumbler on network mounts |
+| `misc-thumbnail-draw-frames` | `false` | one less box per row on a dense list |
+| `last-image-preview-visible` | `false` | the preview column costs filenames; `Space` still previews |
+| `misc-always-show-tabs` | `true` | `Ctrl+T` and `Ctrl+Page_Up/Down` get a visible target |
+| `misc-single-click` | `false` | a trackpad tap should select, not open |
+
+## Colours
+
+GTK apps start from a neutral dark base and are recoloured by the generated
+`~/.config/gtk-3.0/archway.css` (imported from `gtk-3.0/gtk.css`). The session
+sets `GTK_THEME=Adwaita:dark` in `hyprland.lua`; without it Thunar loaded
+whatever GTK theme the user had installed and the widgets the stylesheet does
+not cover kept a foreign palette, which is what produced the mismatched toolbar
+and light strips. File choosers opened from a browser go through
+`xdg-desktop-portal-gtk`, which reads the same settings, so they match.
 
 ## Custom actions
 

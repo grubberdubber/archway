@@ -19,7 +19,10 @@ zstyle ':completion:*' menu no
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%F{blue}-- %d --%f'
+# Plain text on purpose: fzf-tab reuses this description as its header line and
+# shows prompt escapes verbatim, so `%F{blue}-- %d --%f` rendered as literal
+# `%F{blue}-- files --%f`. fzf-tab colours the header itself.
+zstyle ':completion:*:descriptions' format '-- %d --'
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
 zstyle ':completion:*' rehash true

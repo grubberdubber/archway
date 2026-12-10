@@ -125,6 +125,20 @@ teardown() {
   assert_eq 1 "$status"
 }
 
+@test "Thunar has one settings source, tuned for the reference screen" {
+  local xfconf="$ARCHWAY_ROOT/dotfiles/dot_config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
+  assert_file_contains "$xfconf" 'name="misc-use-csd" type="bool" value="false"'
+  assert_file_contains "$xfconf" 'THUNAR_THUMBNAIL_MODE_LOCAL_ONLY'
+  assert_file_contains "$xfconf" 'name="last-window-width" type="int" value="1080"'
+  assert_file_contains "$xfconf" 'name="last-window-height" type="int" value="640"'
+  assert_file_contains "$xfconf" 'THUNAR_DATE_STYLE_ISO'
+  assert_file_contains "$xfconf" 'name="misc-always-show-tabs" type="bool" value="true"'
+  # Thunar never read the old per-app copy, and its values contradicted these.
+  [[ ! -e $ARCHWAY_ROOT/dotfiles/dot_config/Thunar/thunar.xml ]]
+  # GTK apps start from a neutral dark base so the palette wins everywhere.
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'GTK_THEME", "Adwaita:dark'
+}
+
 @test "Thunar custom actions cover developer and analyst workflows" {
   local uca="$ARCHWAY_ROOT/dotfiles/dot_config/Thunar/uca.xml"
   [[ -f $uca ]]
@@ -250,6 +264,14 @@ print("palette ok")
   run grep -qF -- "--list-label ' Results '" "$tools_file"
   assert_eq 0 "$status"
   run grep -qF -- "--preview-label ' Preview '" "$tools_file"
+  assert_eq 0 "$status"
+  # fzf-tab inherits the theme opts so its `>` prompt is the theme primary, the
+  # same as Ctrl-T and Alt-C, and no counter/`<` marker is drawn.
+  run grep -qF "use-fzf-default-opts yes" "$tools_file"
+  assert_eq 0 "$status"
+  run grep -qF -- "--prompt '> '" "$tools_file"
+  assert_eq 0 "$status"
+  run grep -qF -- '--info=hidden' "$tools_file"
   assert_eq 0 "$status"
 
   run grep -qF "fzf-tab:complete:cd:*' fzf-preview" "$tools_file"

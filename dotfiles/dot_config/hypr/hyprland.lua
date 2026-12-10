@@ -35,6 +35,13 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- The theme itself is user-provided (see docs/terminal.md#cursors); Archway
 -- sets the choice instead of shipping someone else's cursor artwork.
 hl.env("XCURSOR_THEME", "Qogirr-Dark")
+-- GTK apps (Thunar, file choosers opened from a browser, portals) start from a
+-- neutral dark theme and are recoloured by gtk-3.0/archway.css. Without this
+-- they load whatever GTK theme the user happened to install and the widgets
+-- the stylesheet does not cover keep a foreign palette — the mismatched
+-- toolbar and light strips Thunar showed before. `Adwaita:dark` ships with GTK
+-- itself, so it is always present.
+hl.env("GTK_THEME", "Adwaita:dark")
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 

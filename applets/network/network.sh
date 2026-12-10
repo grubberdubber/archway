@@ -22,9 +22,16 @@ Usage:
   network.sh --rofi           # interactive menu (Super+Shift+N, bar click)
   network.sh --wifi on|off
   network.sh --connect <ssid>
+  network.sh --remember       # keep stored Wi-Fi passwords, stop re-asking
 
 Requires NetworkManager (nmcli). Passwords are read from rofi and handed to
 nmcli through stdin-like arguments; they are never written to logs or state.
+
+Connecting through this menu stores the PSK in NetworkManager's own connection
+file (root, 0600) with `wifi-sec.psk-flags 0`. The default is agent-owned: with
+no keyring agent running under Hyprland, NetworkManager has nowhere to keep the
+secret and asks for it on every connect. `--remember` applies the same flag to
+the networks that are already saved.
 EOF
 }
 
@@ -160,6 +167,36 @@ ask_password() {
     -theme-str 'mainbox { children: [ inputbar ]; } window { width: 24em; } inputbar { padding: 10px 12px; } entry { placeholder: "wi-fi password"; password: "●"; }'
 }
 
+# NetworkManager stores Wi-Fi secrets in one of two places: its root-owned
+# connection file (`psk-flags 0`) or a keyring agent (`psk-flags 2`, the
+# default). Hyprland sessions started without a display manager usually have no
+# unlocked keyring agent, so the agent-owned default turns into a password
+# prompt on every single connect. Keeping the PSK in the connection file makes
+# the network connect on its own; the file is root-owned and mode 0600, and
+# `nmcli connection modify ... psk-flags 2` puts it back under the agent.
+remember_connection() {
+  local ssid=$1 name
+  name=$(nmcli -t -f NAME,TYPE connection show 2> /dev/null |
+    awk -F: -v want="$ssid" '$2 == "802-11-wireless" && $1 == want { print $1; exit }')
+  [[ -n $name ]] || return 1
+  run nmcli connection modify "$name" wifi-sec.psk-flags 0
+}
+
+remember_all() {
+  local name count=0
+  while IFS= read -r name; do
+    [[ -n $name ]] || continue
+    run nmcli connection modify "$name" wifi-sec.psk-flags 0
+    count=$((count + 1))
+  done < <(nmcli -t -f NAME,TYPE connection show 2> /dev/null |
+    awk -F: '$2 == "802-11-wireless" { print $1 }')
+  if ((count == 0)); then
+    printf 'network: no saved Wi-Fi connections\n'
+    return 0
+  fi
+  ((DRY_RUN)) || notify "network" "$count Wi-Fi password(s) kept on this machine"
+}
+
 connect_ssid() {
   local ssid=$1 sec=${2:-} password=''
   [[ -n $ssid ]] || die "connect: empty SSID" 2
@@ -184,6 +221,9 @@ connect_ssid() {
   fi
 
   if "${cmd[@]}" > /dev/null 2>&1; then
+    # Store the secret so the next boot does not ask for it again. Optional:
+    # a captive portal or 802.1X network has nothing to keep here.
+    remember_connection "$ssid" > /dev/null 2>&1 || true
     notify "network" "connected to $ssid"
     return 0
   fi
@@ -223,8 +263,8 @@ net_menu() {
       labels+=('Enable Wi-Fi' 'Network settings')
       actions+=('radio' 'settings')
     else
-      labels+=('Disable Wi-Fi' 'Rescan networks' 'Network settings')
-      actions+=('radio' 'rescan' 'settings')
+      labels+=('Disable Wi-Fi' 'Rescan networks' 'Keep saved passwords' 'Network settings')
+      actions+=('radio' 'rescan' 'remember' 'settings')
       rows=$(wifi_rows)
       # One pass to size the name column, one to build the rows: rofi shows a
       # single string per line, so alignment has to be baked into the text
@@ -262,6 +302,8 @@ net_menu() {
     case ${actions[idx]} in
       radio) wifi_toggle toggle ;;
       rescan) nmcli device wifi rescan > /dev/null 2>&1 || true ;;
+      remember) remember_all ;;
+
       settings) run nm-connection-editor > /dev/null 2>&1 || die "nm-connection-editor not found" 3 ;;
       wifi:*)
         ssid=${actions[idx]#wifi:}
@@ -298,6 +340,7 @@ main() {
         [[ -n $connect ]] || die "--connect needs an SSID" 2
         shift
         ;;
+      --remember) ACTION=remember ;;
       status) ACTION=status ;;
       *) die "unexpected argument: $1" 2 ;;
     esac
@@ -311,6 +354,7 @@ main() {
       ;;
     wifi) wifi_toggle "$want" ;;
     connect) connect_ssid "$connect" ;;
+    remember) remember_all ;;
     menu)
       if ((ROFI)); then
         net_menu

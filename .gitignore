@@ -30,6 +30,11 @@ state/
 .vscode/
 tags
 
+# Python bytecode: never ship a __pycache__ into ~/.config
+__pycache__/
+*.pyc
+*.pyo
+
 # Build
 dist/
 build/

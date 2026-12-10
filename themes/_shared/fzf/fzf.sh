@@ -28,7 +28,9 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --strip
 # coloured panes stay, with a blank gutter (`--gutter ' '`) instead of fzf's
 # default `▌` bar column. No header line: the keys are documented, not repeated
 # on every picker. The prompt is `> ` like the fzf-tab search bar, drawn in the
-# theme primary. Alt-C maps Tab/Shift-Tab to down/up like fzf-tab.
+# theme primary. `--info=hidden` keeps the counter and its `<` "still loading"
+# marker out of the search bar while `fd` streams the list. Alt-C maps
+# Tab/Shift-Tab to down/up like fzf-tab.
 # FZF_CTRL_T_OPTS is a double-quoted string: no backticks and no `#` comments
 # inside it, because both are interpreted by the shell when the file is sourced.
 export FZF_CTRL_T_COMMAND='fd --type f --type d --hidden --follow --exclude .git --strip-cwd-prefix'
@@ -39,13 +41,14 @@ export FZF_CTRL_T_OPTS="
   --border=none
   --layout=reverse
   --gutter ' '
+  --info=hidden
   --prompt='> '
   --pointer='>'
   --marker='✓'
   # Tab marks and moves down; Shift-Tab moves up first and then unmarks, so
   # going back undoes the mark you just made instead of marking the next line.
   --bind 'tab:toggle+down,btab:up+toggle'
-  --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --color 'prompt:@primary@:bold,pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
   --input-label=' Search '
   --color 'input-border:blue,input-label:blue:bold'
   --list-label=' Files '
@@ -63,9 +66,10 @@ export FZF_ALT_C_OPTS="
   --border=none
   --layout=reverse
   --gutter ' '
+  --info=hidden
   --prompt='> '
   --pointer='>'
-  --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --color 'prompt:@primary@:bold,pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
   --input-label=' Search '
   --color 'input-border:blue,input-label:blue:bold'
   --list-label=' Directories '

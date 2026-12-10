@@ -221,6 +221,9 @@ STUB
   assert_file_contains "$dest/fzf.sh" '--layout=reverse'
   assert_file_contains "$dest/fzf.sh" "--input-label=' Search '"
   assert_file_contains "$dest/fzf.sh" "--gutter ' '"
+  # No counter rule and no `<` loading marker in the search bar.
+  assert_file_contains "$dest/fzf.sh" '--info=hidden'
+  assert_file_contains "$dest/fzf.sh" "prompt:#"
 }
 
 @test "theme list --names pairs the id with the display name" {

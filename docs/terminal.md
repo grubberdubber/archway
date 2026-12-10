@@ -194,8 +194,13 @@ so Ctrl+T and Tab completion read as one tool instead of two different pickers.
 Two details keep it identical to Tab completion: `--layout=reverse` (without it
 `--style=full` puts the `Search` pane and the list at the bottom of the window)
 and `--gutter ' '` (without it fzf fills the left column with `▌` bars). The
-outer grey frame is off (`--border=none`) and there is no header line. Alt+C
-maps `Tab`/`Shift-Tab` to down/up; Ctrl+T uses `tab:toggle+down` and
+outer grey frame is off (`--border=none`) and there is no header line. The search
+prompt is `>` plus a space in the theme primary, and `--info=hidden` keeps the
+counter and
+the `<` "still loading" marker out of the bar while `fd` streams the list; the
+same two flags go to `fzf-tab` together with `use-fzf-default-opts yes`, so all
+three pickers share the palette. Alt+C maps `Tab`/`Shift-Tab` to down/up;
+Ctrl+T uses `tab:toggle+down` and
 `btab:up+toggle`, so Shift-Tab goes back and unmarks the line instead of marking
 the next one. Both use the theme's palette with `Files` /
 `Directories` and `Preview` labels, and previews come from `bat` (files) and

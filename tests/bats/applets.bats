@@ -93,6 +93,21 @@ teardown() {
   assert_missing "$HOME/nmcli.log"
 }
 
+@test "network --remember keeps saved Wi-Fi passwords on the machine" {
+  mock_cmd nmcli 'case "$*" in
+    "-t -f NAME,TYPE connection show") printf "HomeNet:802-11-wireless\nWired:802-3-ethernet\n" ;;
+    *) printf "\n" ;;
+  esac'
+  run "$NET" --dry-run --remember
+  assert_eq 0 "$status"
+  # The PSK moves from an agent the session does not have into the connection
+  # file, so NetworkManager connects without asking again.
+  assert_contains "$output" "nmcli connection modify HomeNet wifi-sec.psk-flags 0"
+  # Ethernet profiles have no Wi-Fi secret and must be left alone.
+  run grep -c 'Wired' <<< "$output"
+  assert_eq 1 "$status"
+}
+
 @test "network menu trims nmcli's column padding" {
   mock_cmd nmcli 'case "$*" in
     "radio wifi") printf "enabled\n" ;;

@@ -623,3 +623,68 @@ treeview.view:selected:focus,
 .view:selected:focus {
   background-color: @selection_bg@;
 }
+
+/* --- Thunar / file chooser chrome -------------------------------------- */
+
+/* The paned handle between the shortcut pane and the list was drawn with the
+ * theme engine's gradient: a light vertical bar on a dark window. */
+paned > separator,
+paned > separator.wide {
+  background-image: none;
+  background-color: @border@;
+  min-width: 1px;
+  min-height: 1px;
+}
+
+/* Status bar and toolbar share one surface so the bottom edge does not read as
+ * a second, lighter window. */
+statusbar,
+.statusbar,
+.action-bar {
+  background-image: none;
+  background-color: @surface@;
+  color: @text_muted@;
+  border-top: 1px solid @border@;
+}
+
+/* Tabs: flat, with the active one marked by the accent instead of a gradient. */
+notebook > header {
+  background-image: none;
+  background-color: @bg@;
+  border-color: @border@;
+}
+
+notebook > header tab {
+  background-image: none;
+  background-color: transparent;
+  color: @text_muted@;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+}
+
+notebook > header tab:hover {
+  background-color: @surface_alt@;
+  color: @text@;
+}
+
+notebook > header tab:checked {
+  background-color: @surface@;
+  color: @text@;
+  border-color: @border@;
+  border-bottom-color: @primary@;
+}
+
+/* Rows in the shortcut pane and the list keep one background until hovered or
+ * selected; alternating stripes made the list look noisy on a 12" screen. */
+treeview.view,
+.view,
+list {
+  background-color: @surface@;
+  color: @text@;
+}
+
+treeview.view:hover,
+.view:hover,
+list row:hover {
+  background-color: @surface_alt@;
+}

@@ -25,9 +25,19 @@ if (( $+commands[fzf] )); then
   unset _archway_fzf_tab
 
   if (( _archway_fzf_tab_loaded )); then
+    # fzf-tab runs fzf with an empty FZF_DEFAULT_OPTS by default, which drops
+    # the theme palette and paints the prompt with fzf's built-in cyan. Let it
+    # inherit the theme opts so the search prompt matches Ctrl-T and Alt-C, and
+    # override the parts the pickers do not want.
+    zstyle ':fzf-tab:*' use-fzf-default-opts yes
+    # One header line at the top of the list naming what is being completed
+    # (`Files`, `Directories`, `Commands`, …). It is hidden by default when
+    # there is a single group, which is exactly when it is most needed.
+    zstyle ':fzf-tab:*' single-group color header
     # Three panes (Search / Results / Preview) with the reference's borders and
     # pointer. Colours are ANSI names, so the active theme decides the hue.
     zstyle ':fzf-tab:*' fzf-flags --style=full --layout=reverse --height=90% --pointer '>' --gutter ' ' \
+      --prompt '> ' --info=hidden --border=none \
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
       --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \
