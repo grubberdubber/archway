@@ -164,6 +164,25 @@ hl.window_rule({
   rounding = 0,
 })
 
+-- Scratchpads: a terminal and the notes editor live on their own special
+-- workspaces. The rule places them there so `togglespecialworkspace` (bound to a
+-- chord) can show and hide them without touching the tiling layout.
+hl.window_rule({
+  name = "scratchpad-term",
+  match = { class = "^(scratch-term)$" },
+  workspace = "special:term",
+  float = true,
+  size = "70% 60%",
+})
+
+hl.window_rule({
+  name = "scratchpad-notes",
+  match = { class = "^(scratch-notes)$" },
+  workspace = "special:notes",
+  float = true,
+  size = "75% 70%",
+})
+
 hl.window_rule({ name = "pavucontrol", match = { class = "^(pavucontrol)$" }, float = true })
 hl.window_rule({ name = "nm-connection-editor", match = { class = "^(nm-connection-editor)$" }, float = true })
 hl.window_rule({ name = "blueman-manager", match = { class = "^(blueman-manager)$" }, float = true })
@@ -193,6 +212,9 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("[ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ] && { pgrep -x hyprpolkitagent >/dev/null || /usr/lib/hyprpolkitagent/hyprpolkitagent; }")
   hl.exec_cmd("command -v swayosd-server >/dev/null 2>&1 && swayosd-server")
   hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && hyprpaper")
+  -- Night light: hyprsunset applies colour temperature in the compositor, so
+  -- there is no polling daemon and no extra GPU pass. Super+Alt+T toggles it.
+  hl.exec_cmd("command -v hyprsunset >/dev/null 2>&1 && hyprsunset -t 6500")
   -- cliphist only records what a watcher feeds it; without this the Super+V
   -- history is permanently empty.
   hl.exec_cmd("command -v cliphist >/dev/null 2>&1 && wl-paste --type text --watch cliphist store")

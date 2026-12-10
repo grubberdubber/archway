@@ -17,6 +17,10 @@ Press `Super + /` at any time to open this list in a floating terminal.
 | `super + ctrl + Return` | Choose the default terminal | `$HOME/.local/bin/archway applet terminal --pick` |
 | `super + b` | Web browser | `${BROWSER:-firefox}` |
 | `super + shift + p` | Run a command (archway, system tools) | `rofi -show run -display-name 'Archway'` |
+| `super + grave` | Scratchpad terminal (toggle) | `$HOME/.local/bin/archway applet scratchpad term` |
+| `super + shift + grave` | Scratchpad: today's note (toggle) | `$HOME/.local/bin/archway applet scratchpad notes` |
+| `super + alt + o` | Today's note (full terminal) | `kitty --class floating-term -e $HOME/.local/bin/archway applet notes open` |
+| `super + alt + b` | Lab browser (separate profile, proxy) | `firefox -P archway-lab -no-remote` |
 
 ## Navigation
 
@@ -57,6 +61,9 @@ Press `Super + /` at any time to open this list in a floating terminal.
 | `super + alt + r` | Reload Hyprland config | `hyprctl dispatch reload` |
 | `super + shift + e` | Log out of the session | `command -v uwsm >/dev/null 2>&1 && uwsm stop \|\| hyprctl dispatch exit` |
 | `super + slash` | Keybind cheatsheet | `$HOME/.local/bin/archway keys list \| rofi -dmenu -i -p Keybinds` |
+| `super + shift + v` | Lab VPN profiles (no default route) | `$HOME/.local/bin/archway applet vpn --rofi` |
+| `super + alt + d` | Lab containers (distrobox) | `$HOME/.local/bin/archway applet lab --rofi` |
+| `super + alt + t` | Night light on/off (hyprsunset) | `$HOME/.local/bin/archway applet nightlight toggle` |
 
 ## Workspaces
 

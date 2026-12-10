@@ -12,6 +12,10 @@ hl.bind("SUPER + R", hl.dsp.exec_cmd("thunar recent:///"))
 hl.bind("SUPER + CTRL + Return", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet terminal --pick"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("${BROWSER:-firefox}"))
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("rofi -show run -display-name 'Archway'"))
+hl.bind("SUPER + grave", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet scratchpad term"))
+hl.bind("SUPER + SHIFT + grave", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet scratchpad notes"))
+hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("kitty --class floating-term -e $HOME/.local/bin/archway applet notes open"))
+hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("firefox -P archway-lab -no-remote"))
 
 -- --- navigation ---
 
@@ -46,6 +50,9 @@ hl.bind("SUPER + Escape", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + ALT + R", hl.dsp.reload_config())
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("command -v uwsm >/dev/null 2>&1 && uwsm stop || hyprctl dispatch exit"))
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("$HOME/.local/bin/archway keys list | rofi -dmenu -i -p Keybinds"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet vpn --rofi"))
+hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet lab --rofi"))
+hl.bind("SUPER + ALT + T", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet nightlight toggle"))
 
 -- --- workspaces ---
 

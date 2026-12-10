@@ -523,3 +523,54 @@ command = "$HOME/.local/bin/archway applet osd brightness down"
 category = "media"
 description = "Brightness down"
 repeat = "yes"
+
+# Scratchpads: Super+grave shows a terminal that was already running, so the
+# shell keeps its history. The notes pad opens today's note in the same way.
+[[keybind]]
+id = "scratchpad-terminal"
+keys = "super + grave"
+command = "$HOME/.local/bin/archway applet scratchpad term"
+category = "apps"
+description = "Scratchpad terminal (toggle)"
+
+[[keybind]]
+id = "scratchpad-notes"
+keys = "super + shift + grave"
+command = "$HOME/.local/bin/archway applet scratchpad notes"
+category = "apps"
+description = "Scratchpad: today's note (toggle)"
+
+[[keybind]]
+id = "notes-today"
+keys = "super + alt + o"
+command = "kitty --class floating-term -e $HOME/.local/bin/archway applet notes open"
+category = "apps"
+description = "Today's note (full terminal)"
+
+[[keybind]]
+id = "vpn-menu"
+keys = "super + shift + v"
+command = "$HOME/.local/bin/archway applet vpn --rofi"
+category = "system"
+description = "Lab VPN profiles (no default route)"
+
+[[keybind]]
+id = "lab-menu"
+keys = "super + alt + d"
+command = "$HOME/.local/bin/archway applet lab --rofi"
+category = "system"
+description = "Lab containers (distrobox)"
+
+[[keybind]]
+id = "nightlight-toggle"
+keys = "super + alt + t"
+command = "$HOME/.local/bin/archway applet nightlight toggle"
+category = "system"
+description = "Night light on/off (hyprsunset)"
+
+[[keybind]]
+id = "firefox-lab"
+keys = "super + alt + b"
+command = "firefox -P archway-lab -no-remote"
+category = "apps"
+description = "Lab browser (separate profile, proxy)"

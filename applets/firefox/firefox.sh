@@ -21,6 +21,8 @@ MODE='theme'
 PROFILE=''
 THEME=''
 PREF_WRITE=1
+LAB_CA=''
+LAB_PROXY='127.0.0.1:8080'
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd -- "$SCRIPT_DIR/../.." && pwd)
@@ -38,8 +40,15 @@ Usage:
 
   theme      render userChrome.css, userContent.css and user.js into the
              profile (default profile unless --profile is given).
+  lab        create ~/.config/mozilla/firefox/archway-lab, point it at the
+             Burp/ZAP proxy and (optionally) trust a lab CA in that profile
+             only. Launch with: firefox -P archway-lab -no-remote
   status     show the profile, whether the theme is installed and the state of
              the file-picker pref.
+
+Lab options:
+  --proxy HOST:PORT     proxy for the lab profile (default 127.0.0.1:8080)
+  --ca PEM              import this CA into the lab profile (needs certutil)
 
 The profile is discovered from installs.ini/profiles.ini under
 ~/.config/mozilla/firefox (Firefox 160+ XDG layout) or ~/.mozilla/firefox.
@@ -250,6 +259,77 @@ status() {
   printf 'firefox: picker  %s\n' "$picker"
 }
 
+# ------------------------------------------------------------ lab profile ---
+# A separate profile is the whole point: the proxy, the CA and the extensions
+# of an engagement never leak into daily browsing, and removing the engagement
+# is `rm -rf` of one directory the user owns.
+lab_apply() {
+  local profile proxy_host proxy_port
+  command -v firefox > /dev/null 2>&1 || die 'firefox is not installed' 3
+  profile="$CONFIG_HOME/mozilla/firefox/archway-lab"
+  proxy_host=${LAB_PROXY%%:*}
+  proxy_port=${LAB_PROXY##*:}
+  [[ $LAB_PROXY == *:* ]] || die '--proxy needs HOST:PORT' 2
+  [[ $proxy_port =~ ^[0-9]+$ ]] || die '--proxy PORT must be numeric' 2
+
+  if ((DRY_RUN)); then
+    printf '[dry-run] firefox -CreateProfile "archway-lab %s"\n' "$profile"
+    printf '[dry-run] write %s/user.js (proxy %s:%s)\n' "$profile" "$proxy_host" "$proxy_port"
+    [[ -n $LAB_CA ]] && printf '[dry-run] certutil -A ... -i %s -d sql:%s\n' "$LAB_CA" "$profile"
+    return 0
+  fi
+
+  if [[ ! -d $profile ]]; then
+    mkdir -p -- "$(dirname -- "$profile")"
+    firefox -CreateProfile "archway-lab $profile" > /dev/null 2>&1 ||
+      die 'could not create the lab profile' 1
+  fi
+
+  cat > "$profile/user.js" << EOF
+// Archway lab profile — generated, edit applets/firefox/firefox.sh instead.
+// Purpose: hostile-input browsing, proxy interception, no daily history.
+
+// Everything goes through Burp/ZAP unless the proxy is turned off in the UI.
+user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "$proxy_host");
+user_pref("network.proxy.http_port", $proxy_port);
+user_pref("network.proxy.ssl", "$proxy_host");
+user_pref("network.proxy.ssl_port", $proxy_port);
+user_pref("network.proxy.share_proxy_settings", true);
+// Without this, localhost traffic bypasses the proxy and the app under test
+// never appears in Burp.
+user_pref("network.proxy.allow_hijacking_localhost", true);
+
+// Trust the enterprise/user CA store only in this profile; the CA itself is
+// imported by --ca, never by copying a file into the profile.
+user_pref("security.enterprise_roots.enabled", true);
+
+// No telemetry, no studies, no sponsored content in a lab profile.
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("toolkit.telemetry.enabled", false);
+user_pref("app.shield.optoutstudies.enabled", false);
+user_pref("browser.newtabpage.activity-stream.showSponsored", false);
+// Never autofill credentials harvested during a test.
+user_pref("signon.autofillForms", false);
+user_pref("signon.rememberSignons", false);
+
+// Popups and TLS errors are part of testing; keep the warnings visible.
+user_pref("browser.tabs.warnOnClose", true);
+EOF
+
+  if [[ -n $LAB_CA ]]; then
+    [[ -r $LAB_CA ]] || die "cannot read CA: $LAB_CA" 3
+    command -v certutil > /dev/null 2>&1 || die 'certutil is required to import a CA (pacman -S nss)' 3
+    certutil -A -n archway-lab-ca -t 'C,,' -i "$LAB_CA" -d "sql:$profile" ||
+      die 'certutil could not import the CA' 1
+    printf 'firefox: CA imported into the lab profile only\n'
+  fi
+
+  printf 'firefox: lab profile ready: %s\n' "$profile"
+  printf 'firefox: launch with: firefox -P archway-lab -no-remote\n'
+  notify 'lab profile ready (proxy + separate history)'
+}
+
 # ----------------------------------------------------------------- main ----
 
 while (($#)); do
@@ -273,6 +353,18 @@ while (($#)); do
       THEME=$1
       ;;
     --theme=*) THEME=${1#*=} ;;
+    --proxy)
+      shift
+      [[ -n ${1:-} ]] || die '--proxy needs HOST:PORT' 2
+      LAB_PROXY=$1
+      ;;
+    --proxy=*) LAB_PROXY=${1#*=} ;;
+    --ca)
+      shift
+      [[ -n ${1:-} ]] || die '--ca needs a PEM file' 2
+      LAB_CA=$1
+      ;;
+    --ca=*) LAB_CA=${1#*=} ;;
     --*) die "unknown option: $1" 2 ;;
     *) MODE=$1 ;;
   esac
@@ -281,6 +373,7 @@ done
 
 case $MODE in
   theme | apply) apply_theme ;;
+  lab) lab_apply ;;
   status) status ;;
   *) die "unknown command: $MODE (try --help)" 2 ;;
 esac
