@@ -22,7 +22,7 @@ zstyle ':completion:*' group-name ''
 # Plain text on purpose: fzf-tab reuses this description as its header line and
 # shows prompt escapes verbatim, so `%F{blue}-- %d --%f` rendered as literal
 # `%F{blue}-- files --%f`. fzf-tab colours the header itself.
-zstyle ':completion:*:descriptions' format '-- %d --'
+zstyle ':completion:*:descriptions' format '%d'
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
 zstyle ':completion:*' rehash true

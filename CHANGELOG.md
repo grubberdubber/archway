@@ -9,9 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `fzf-tab` shows one header line naming what is being completed (`Files`,
-  `Directories`, `Commands`, …), including when there is a single group, so the
-  top of the list says what you are choosing between.
+- `fzf-tab` shows one magenta header line above the search bar naming what is
+  being completed (`filename`, `directory`, `modified file`, …), including when
+  there is a single group. The description format is plain text now: fzf-tab
+  reused it verbatim, so the coloured `%F{blue}-- %d --%f` used to appear as
+  literal escape codes. `group-colors` stays empty so the line never tints the
+  results below the search bar.
 - `network.sh --remember` (and the *Keep saved passwords* row in the network
   menu) sets `wifi-sec.psk-flags 0` on saved Wi-Fi profiles, so the PSK lives in
   NetworkManager's root-owned connection file instead of an agent the Hyprland
