@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `fzf-tab` shows one magenta header line above the search bar naming what is
-  being completed (`filename`, `directory`, `modified file`, …), including when
-  there is a single group. The description format is plain text now: fzf-tab
+- `fzf-tab` shows one header line just below the search bar, in `#FF2E9F`,
+  naming what is being completed (`filename`, `directory`, `modified file`, …),
+  including when there is a single group. The description format is plain text now: fzf-tab
   reused it verbatim, so the coloured `%F{blue}-- %d --%f` used to appear as
   literal escape codes. `group-colors` stays empty so the line never tints the
   results below the search bar.

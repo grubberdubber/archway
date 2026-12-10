@@ -34,7 +34,7 @@ if (( $+commands[fzf] )); then
     # (`Files`, `Directories`, `Commands`, …). It is hidden by default when
     # there is a single group, which is exactly when it is most needed.
     zstyle ':fzf-tab:*' single-group color header
-    # No `·` before the description; the dashes already frame it.
+    # No `·` before the description; it reads as a title on its own.
     zstyle ':fzf-tab:*' prefix ''
     # Header text only: leaving `group-colors` empty keeps the description line
     # from tinting the results, and the file colours keep coming from
@@ -44,7 +44,7 @@ if (( $+commands[fzf] )); then
     # pointer. Colours are ANSI names, so the active theme decides the hue.
     zstyle ':fzf-tab:*' fzf-flags --style=full --layout=reverse --height=90% --pointer '>' --gutter ' ' \
       --prompt '> ' --info=hidden --border=none \
-      --header-first --color 'header:magenta:bold' \
+      --color 'header:#FF2E9F:bold' \
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
       --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \
