@@ -44,7 +44,7 @@ if (( $+commands[fzf] )); then
     # pointer. Colours are ANSI names, so the active theme decides the hue.
     zstyle ':fzf-tab:*' fzf-flags --style=full --layout=reverse --height=90% --pointer '>' --gutter ' ' \
       --prompt '> ' --info=hidden --border=none \
-      --header-first --color 'header:#FF2E9F:bold,header-border:#FF2E9F' \
+      --color 'header:#FF2E9F:bold,header-border:#FF2E9F' \
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
       --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \

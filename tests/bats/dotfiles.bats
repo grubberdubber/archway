@@ -271,6 +271,11 @@ print("palette ok")
   assert_eq 0 "$status"
   run grep -qF -- "--prompt '> '" "$tools_file"
   assert_eq 0 "$status"
+  # Description band under the search bar, text and border in the accent.
+  run grep -qF -- 'header:#FF2E9F:bold,header-border:#FF2E9F' "$tools_file"
+  assert_eq 0 "$status"
+  run grep -qF -- '--header-first' "$tools_file"
+  assert_eq 1 "$status"
   run grep -qF -- '--info=hidden' "$tools_file"
   assert_eq 0 "$status"
 

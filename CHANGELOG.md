@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `fzf-tab` shows one header band above the search bar, with its text and
+- `fzf-tab` shows one header band just below the search bar, with its text and
   border in `#FF2E9F`, naming what is being completed (`filename`, `directory`,
   `modified file`, …), including when there is a single group. The description format is plain text now: fzf-tab
   reused it verbatim, so the coloured `%F{blue}-- %d --%f` used to appear as
