@@ -26,13 +26,20 @@
   <property name="default-view" type="string" value="ThunarDetailsView"/>
   <property name="last-view" type="string" value="ThunarDetailsView"/>
   <property name="last-location-bar" type="string" value="ThunarLocationButtons"/>
-  <property name="last-side-pane" type="string" value="THUNAR_SIDEPANE_SHORTCUTS"/>
+  <!-- Tree pane, not shortcuts: it is the one that lets you walk the whole
+       hierarchy with the arrow keys, so a keyboard-only session can move
+       between Desktop folders without opening a path bar. `Ctrl+E` toggles
+       it, and View > Side Pane > Shortcuts switches to the bookmark list. -->
+  <property name="last-side-pane" type="string" value="THUNAR_SIDEPANE_TREE"/>
   <property name="last-show-hidden" type="bool" value="false"/>
   <property name="last-statusbar-visible" type="bool" value="true"/>
   <property name="last-menubar-visible" type="bool" value="true"/>
-  <property name="last-separator-position" type="int" value="160"/>
+  <!-- 180px keeps the deepest visible folder name readable without eating the
+       file list; the separator is draggable and remembered. -->
+  <property name="last-separator-position" type="int" value="180"/>
   <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_100_PERCENT"/>
   <property name="last-details-view-visible-columns" type="string" value="THUNAR_COLUMN_NAME,THUNAR_COLUMN_SIZE,THUNAR_COLUMN_TYPE,THUNAR_COLUMN_DATE_MODIFIED"/>
+  <property name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"/>
   <property name="last-details-view-fixed-columns" type="bool" value="false"/>
 
   <!-- Fits the reference 1366x768 screen with the WM border and gaps. -->

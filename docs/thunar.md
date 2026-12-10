@@ -24,6 +24,9 @@ drift, so it was removed. The context-menu actions still live in
 | Key | Value | Reason |
 |---|---|---|
 | view | details, folders first, ISO dates | files are read, not browsed by icon |
+| `last-side-pane` | tree | arrow keys walk the whole hierarchy, so you reach a Desktop folder without typing a path; `Ctrl+E` toggles the pane and the View menu switches to Shortcuts |
+| `last-separator-position` | 180 | deep folder names stay readable and the separator is draggable |
+| `last-sort-column` | name | a predictable order, folders first |
 | `last-window-width/height` | 1080x640 | 1180x720 plus the WM border overflowed a 768p screen |
 | `misc-use-csd` | `false` | Hyprland draws the border; a GTK headerbar ignored the palette and left a light strip |
 | `misc-thumbnail-mode` | `LOCAL_ONLY` | `ALWAYS` repaints the list while thumbnails arrive (the flicker) and runs tumbler on network mounts |

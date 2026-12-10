@@ -546,6 +546,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Thunar keeps the navigation it had: the side pane is the **tree** (arrow
+  keys walk the hierarchy, so a Desktop folder is one keypress away), the
+  separator starts at 180px, the list keeps the name sort and the full details
+  columns. `Ctrl+E` toggles the pane and the View menu switches it to
+  Shortcuts if you prefer bookmarks.
 - Thunar settings have a single source again: the stale
   `dot_config/Thunar/thunar.xml` (which Thunar never read and whose values
   contradicted the xfconf channel) is gone. The xfconf channel now disables

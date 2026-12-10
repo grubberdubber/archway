@@ -133,6 +133,10 @@ teardown() {
   assert_file_contains "$xfconf" 'name="last-window-height" type="int" value="640"'
   assert_file_contains "$xfconf" 'THUNAR_DATE_STYLE_ISO'
   assert_file_contains "$xfconf" 'name="misc-always-show-tabs" type="bool" value="true"'
+  # The tree pane is what makes the hierarchy keyboard-navigable.
+  assert_file_contains "$xfconf" 'THUNAR_SIDEPANE_TREE'
+  assert_file_contains "$xfconf" 'name="last-separator-position" type="int" value="180"'
+  assert_file_contains "$xfconf" 'name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"'
   # Thunar never read the old per-app copy, and its values contradicted these.
   [[ ! -e $ARCHWAY_ROOT/dotfiles/dot_config/Thunar/thunar.xml ]]
   # GTK apps start from a neutral dark base so the palette wins everywhere.
