@@ -26,8 +26,8 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --strip
 # Search pane and the list at the bottom of the window, which is where nobody
 # wants to type. `--border=none` removes the outer grey frame only; the three
 # coloured panes stay, with a blank gutter (`--gutter ' '`) instead of fzf's
-# default `▌` bar column. No header line: the keys are documented, not repeated
-# on every picker. The prompt is `> ` like the fzf-tab search bar, drawn in the
+# default `▌` bar column. One header band sits under the search bar, the same
+# place fzf-tab puts it, with the text and border in the accent magenta. The prompt is `> ` like the fzf-tab search bar, drawn in the
 # theme primary. `--info=hidden` keeps the counter and its `<` "still loading"
 # marker out of the search bar while `fd` streams the list. Alt-C maps
 # Tab/Shift-Tab to down/up like fzf-tab.
@@ -45,10 +45,12 @@ export FZF_CTRL_T_OPTS="
   --prompt='> '
   --pointer='>'
   --marker='✓'
+  --header 'files and directories'
   # Tab marks and moves down; Shift-Tab moves up first and then unmarks, so
   # going back undoes the mark you just made instead of marking the next line.
   --bind 'tab:toggle+down,btab:up+toggle'
   --color 'prompt:@primary@:bold,pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --color 'header:#FF2E9F:bold,header-border:#FF2E9F'
   --input-label=' Search '
   --color 'input-border:blue,input-label:blue:bold'
   --list-label=' Files '
@@ -69,7 +71,9 @@ export FZF_ALT_C_OPTS="
   --info=hidden
   --prompt='> '
   --pointer='>'
+  --header 'directories'
   --color 'prompt:@primary@:bold,pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold'
+  --color 'header:#FF2E9F:bold,header-border:#FF2E9F'
   --input-label=' Search '
   --color 'input-border:blue,input-label:blue:bold'
   --list-label=' Directories '

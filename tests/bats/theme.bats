@@ -213,10 +213,12 @@ STUB
   # Ctrl-T marks several paths and previews the selected file.
   assert_file_contains "$dest/fzf.sh" '--multi'
   assert_file_contains "$dest/fzf.sh" 'bat --style=numbers'
-  # Same picker as fzf-tab: Search pane on top, no outer grey frame, no header
-  # line and no `▌` gutter bars.
-  run grep -qF -- '--header' "$dest/fzf.sh"
-  assert_eq 1 "$status"
+  # Same picker as fzf-tab: Search pane on top, no outer grey frame, a title
+  # band under the search bar and no `▌` gutter bars.
+  assert_file_contains "$dest/fzf.sh" "--header 'files and directories'"
+  assert_file_contains "$dest/fzf.sh" "--header 'directories'"
+  assert_file_contains "$dest/fzf.sh" 'header:'
+  assert_file_contains "$dest/fzf.sh" 'header-border:'
   assert_file_contains "$dest/fzf.sh" '--border=none'
   assert_file_contains "$dest/fzf.sh" '--layout=reverse'
   assert_file_contains "$dest/fzf.sh" "--input-label=' Search '"
