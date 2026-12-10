@@ -58,10 +58,12 @@ and light strips. File choosers opened from a browser go through
 
 | Action | Applies to | What it runs |
 |---|---|---|
-| Open Terminal Here | folder | `kitty --working-directory <dir>` |
-| Open in Yazi | folder or file | `yazi` in a floating kitty window |
-| Edit with Neovim | file | `nvim <file>` |
-| Copy Path | folder or file | absolute path to the Wayland clipboard |
+| Open Terminal Here (`Ctrl+Alt+T`) | folder | `kitty --working-directory <dir>` |
+| Open in Yazi (`Ctrl+Alt+Y`) | folder or file | `yazi` in a floating kitty window |
+| Edit with Neovim (`Ctrl+Alt+N`) | file | `nvim <file>` |
+| Copy Path (`Ctrl+Shift+C`) | folder or file | absolute path to the Wayland clipboard |
+| Copy Relative Path | folder or file | path relative to the folder, for code and commands |
+| Open in New Tab | folder | `thunar <dir>`, which opens a tab in the current window |
 | Copy Name | folder or file | basename to the clipboard |
 | Git Status Here | folder | `lazygit` in the folder |
 | Git Log Here | folder | `git log --oneline --graph --decorate -40` |
@@ -82,6 +84,10 @@ Dependencies are ordinary packages; an action is inert if its binary is missing.
 the `developer`/`doctor` manifests.
 
 ## Keyboard
+
+The four most used actions have accelerators, so they never need the context
+menu: `Ctrl+Alt+T` terminal, `Ctrl+Alt+Y` yazi, `Ctrl+Alt+N` Neovim and
+`Ctrl+Shift+C` copy path. The rest are one `Menu`/`Shift+F10` away.
 
 Thunar's own shortcuts are unchanged: `Ctrl+L` for a path, `Ctrl+F` to search,
 `Ctrl+T` for a tab, `Ctrl+Page_Up/Page_Down` between tabs, `Space` for a quick

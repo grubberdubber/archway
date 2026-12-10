@@ -151,9 +151,17 @@ teardown() {
   local uca="$ARCHWAY_ROOT/dotfiles/dot_config/Thunar/uca.xml"
   [[ -f $uca ]]
   for name in "Open Terminal Here" "Git Status Here" "Git Log Here" \
-    "Copy Path" "Copy Name" "SHA-256" "Inspect Metadata" "Hex Preview" \
-    "Strings" "Binwalk" "Extract Here"; do
+    "Copy Path" "Copy Relative Path" "Copy Name" "Open in New Tab" \
+    "SHA-256" "Inspect Metadata" "Hex Preview" "Strings" "Binwalk" \
+    "Extract Here"; do
     assert_file_contains "$uca" "<name>$name</name>"
+  done
+  # The four most used actions are reachable without opening the context menu,
+  # and no accelerator is bound twice (Thunar would only fire one of them).
+  for accel in '&lt;Control&gt;&lt;Alt&gt;t' '&lt;Control&gt;&lt;Alt&gt;y' \
+    '&lt;Control&gt;&lt;Alt&gt;n' '&lt;Control&gt;&lt;Shift&gt;c'; do
+    run grep -cF "<accelerator>${accel}</accelerator>" "$uca"
+    assert_eq 1 "$output"
   done
   # Every action has a stable unique-id, so Thunar does not renumber them.
   run grep -c '<unique-id>archway-' "$uca"

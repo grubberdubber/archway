@@ -18,6 +18,7 @@
     <icon>utilities-terminal</icon>
     <name>Open Terminal Here</name>
     <unique-id>archway-open-terminal</unique-id>
+    <accelerator>&lt;Control&gt;&lt;Alt&gt;t</accelerator>
     <command>kitty --working-directory %f</command>
     <description>Open the Archway terminal in this folder</description>
     <range>1</range>
@@ -29,6 +30,7 @@
     <icon>system-file-manager</icon>
     <name>Open in Yazi</name>
     <unique-id>archway-open-yazi</unique-id>
+    <accelerator>&lt;Control&gt;&lt;Alt&gt;y</accelerator>
     <command>kitty --class floating-term -e yazi %f</command>
     <description>Browse with the keyboard-driven file manager</description>
     <range>*</range>
@@ -41,6 +43,7 @@
     <icon>accessories-text-editor</icon>
     <name>Edit with Neovim</name>
     <unique-id>archway-open-nvim</unique-id>
+    <accelerator>&lt;Control&gt;&lt;Alt&gt;n</accelerator>
     <command>kitty -e nvim %f</command>
     <description>Open the file in Neovim</description>
     <range>*</range>
@@ -52,12 +55,36 @@
     <icon>edit-copy</icon>
     <name>Copy Path</name>
     <unique-id>archway-copy-path</unique-id>
+    <accelerator>&lt;Control&gt;&lt;Shift&gt;c</accelerator>
     <command>sh -c 'printf %s "$1" | wl-copy' sh %f</command>
     <description>Copy the full path to the Wayland clipboard</description>
     <range>1</range>
     <patterns>*</patterns>
     <directories/>
     <other-files/>
+  </action>
+
+  <action>
+    <icon>edit-copy</icon>
+    <name>Copy Relative Path</name>
+    <unique-id>archway-copy-relative-path</unique-id>
+    <command>sh -c 'rel=${1#"$2"/}; printf %s "$rel" | wl-copy' sh %f %d</command>
+    <description>Copy the path relative to this folder (for code and commands)</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <directories/>
+    <other-files/>
+  </action>
+
+  <action>
+    <icon>tab-new</icon>
+    <name>Open in New Tab</name>
+    <unique-id>archway-open-new-tab</unique-id>
+    <command>thunar %f</command>
+    <description>Open this folder as a tab in the current window</description>
+    <range>1</range>
+    <patterns>*</patterns>
+    <directories/>
   </action>
 
   <action>

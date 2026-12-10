@@ -546,6 +546,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Thunar's most used actions have accelerators — `Ctrl+Alt+T` terminal,
+  `Ctrl+Alt+Y` yazi, `Ctrl+Alt+N` Neovim, `Ctrl+Shift+C` copy path — and two
+  new read-only actions: *Copy Relative Path* and *Open in New Tab*.
 - `Super+R` opens Thunar's `Recent` location (`recent:///`), the list of
   files registered by GTK's recent manager, so the folder you were working in
   is one keypress away. It is also in Thunar's Go menu and in the Shortcuts
