@@ -546,6 +546,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `y` runs yazi and leaves the shell in the directory you finished in: the
+  wrapper reads yazi's `--cwd-file` on exit, so `y` then `y ~/Downloads`
+  behaves like a `cd` that browses. `Q` inside yazi skips the hand-back.
 - Thunar's most used actions have accelerators — `Ctrl+Alt+T` terminal,
   `Ctrl+Alt+Y` yazi, `Ctrl+Alt+N` Neovim, `Ctrl+Shift+C` copy path — and two
   new read-only actions: *Copy Relative Path* and *Open in New Tab*.

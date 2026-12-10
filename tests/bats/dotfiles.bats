@@ -173,6 +173,17 @@ teardown() {
   assert_eq '</actions>' "$output"
 }
 
+@test "y keeps the shell in yazi's last directory" {
+  local wf="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/40-workflow.zsh"
+  run grep -qF 'yazi --cwd-file="$tmp"' "$wf"
+  assert_eq 0 "$status"
+  run grep -qF 'builtin cd -- "$dir"' "$wf"
+  assert_eq 0 "$status"
+  # Yazi's own config stays user-owned; only the theme is generated.
+  assert_file_contains "$ARCHWAY_ROOT/docs/yazi.md" 'theme.toml'
+  assert_file_contains "$ARCHWAY_ROOT/docs/yazi.md" 'not written by Archway'
+}
+
 @test "Super+Shift+F is a translucent overlay, not a resize" {
   assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'id = "window-overlay"'
   assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'applet window overlay'

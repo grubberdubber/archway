@@ -317,3 +317,22 @@ extract() {
     *) print -u2 -- "extract: unknown archive type: $file"; return 1 ;;
   esac
 }
+
+# y: yazi that keeps the directory you navigated to. Yazi writes its final
+# directory to --cwd-file, so leaving it deep inside a tree leaves the shell
+# there instead of throwing the navigation away. Arguments are passed through:
+# `y ~/Downloads` opens that folder.
+y() {
+  if (( ! $+commands[yazi] )); then
+    print -u2 -- 'y: yazi is not installed'
+    return 127
+  fi
+  local tmp dir
+  tmp=$(mktemp -t archway-yazi.XXXXXX) || return 1
+  yazi --cwd-file="$tmp" "$@"
+  if [[ -s $tmp ]]; then
+    dir=$(< "$tmp")
+    [[ -d $dir ]] && builtin cd -- "$dir"
+  fi
+  rm -f -- "$tmp"
+}
