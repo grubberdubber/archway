@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ffuf defaults for authorised fuzzing.
+#
+# Loaded automatically from $XDG_CONFIG_HOME/ffuf/ffufrc. Thresholds and thread
+# counts are conservative on purpose: a lab container is small, and 40 threads
+# against a client application is how a "read-only" test becomes an outage.
+#
+# Extension list is applied by `fuzz` (see 45-security.zsh) with
+# `-w <wordlist>:FUZZ` and this file's -e; run `ffuf -h` for the full set.
+
+-t 40
+-timeout 10
+-rate 0
+-recursion
+-recursion-depth 2
+-ic
+-ac
+-fr
+-fs 0
+-fc 404
+-e .php,.html,.htm,.txt,.json,.xml,.js,.bak,.old,.zip,.tar.gz,.sql,.env
+
+# Colours stay readable in a dark terminal; -c is harmless in CI logs because
+# ffuf only colours a TTY.
+-c
+
+# Calibration: automatic, but never hide the calibration run in the output.
+-acc

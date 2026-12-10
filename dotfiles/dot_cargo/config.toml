@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cargo — fast links, shared compilation cache, conservative defaults.
+#
+# mold and sccache are Arch packages (`pacman -S mold sccache`). If either is
+# missing, remove the matching line: cargo fails loudly on an unknown linker,
+# which is better than silently linking with a stale object from sccache.
+#
+# sccache is disabled by default below because it only pays off across many
+# rebuilds; enable it per project with CARGO_BUILD_RUSTC_WRAPPER=sccache or by
+# uncommenting the two lines.
+
+[build]
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+
+# [build]
+# rustc-wrapper = "sccache"
+
+[net]
+# Fetch the index once, not on every command in a slow network.
+retry = 3
+
+[term]
+color = "auto"
+verbose = false
+
+[alias]
+b = "build"
+c = "check"
+t = "test --all-targets"
+w = "watch -x check"
+l = "clippy --all-targets -- -D warnings"
+f = "fmt --all"

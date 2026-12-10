@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark display filters shared by every capture.
+#
+# Wireshark reads this file as ~/.config/wireshark/dfilters and shows each line
+# in the filter bookmark menu. Keep one filter per line: "Title","filter".
+# Capture without root is a group membership, not a config file: add yourself
+# to `wireshark` once (docs/security-lab.md) and log back in.
+
+"HTTP requests","http.request"
+"HTTP errors","http.response.code >= 400"
+"DNS","dns"
+"TLS handshakes","tls.handshake"
+"ARP","arp"
+"SMB","smb || smb2"
+"Kerberos","kerberos"
+"LDAP","ldap"
+"RDP","tcp.port == 3389"
+"ICMP","icmp"
+"TCP RST","tcp.flags.reset == 1"
+"Credentials in clear","ftp || telnet || http.authorization"
+"SMB2 create","smb2.cmd == 5"
+"LDAP simple bind","ldap.bind_request_simple"
+"Beaconing (SYN, no data)","tcp.flags.syn == 1 && tcp.len == 0"
+"Retransmissions","tcp.analysis.retransmission"

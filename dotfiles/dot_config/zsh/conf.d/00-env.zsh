@@ -46,6 +46,12 @@ export PYTHONUSERBASE="${PYTHONUSERBASE:-$HOME/.local}"
 # ssh-agent from the Bitwarden/keyring agent, if present.
 export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
 
+# direnv: per-project environments. The hook is silent until a directory has an
+# .envrc; strict_env and the timeout live in ~/.config/direnv/direnv.toml.
+if (( $+commands[direnv] )); then
+  eval "$(direnv hook zsh)"
+fi
+
 # Add user binaries once, without duplicating entries.
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;

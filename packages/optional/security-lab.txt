@@ -24,6 +24,10 @@ wireguard-tools
 openvpn
 
 # Evidence and hygiene
+# Wireshark GUI on the host (capture non-root is a group, see docs/hardening.md).
+wireshark-qt
+# Wordlists are a deliberate manual install (`pacman -S seclists`, several GB);
+# 45-security.zsh points WORDLISTS at it once it exists.
 satty
 asciinema
 grim

@@ -19,6 +19,39 @@ uv
 python
 python-pip
 
+# Per-project environments: direnv loads .envrc, strict_env refuses a partial
+# environment. The hook lives in zsh/conf.d/00-env.zsh.
+direnv
+
+# Isolation for downloaded binaries and PoCs (jail in 45-security.zsh).
+bubblewrap
+firejail
+
+# Host firewall + visibility into outbound connections. Neither is enabled by
+# the installer; docs/hardening.md has the one-liners and the trade-offs.
+nftables
+opensnitch
+
+# Network diagnosis: bandwidth per process, traceroute, DNS, HTTP.
+bandwhich
+mtr
+trippy
+gping
+doggo
+
+# Service UI and logs without journalctl flags.
+systemctl-tui
+
+# Faster Rust links and a shared compiler cache (opt-in in ~/.cargo/config.toml).
+mold
+sccache
+
+# Time tracking for engagements (binary is `timew`).
+timew
+
+# certutil, needed to import a lab CA into the Firefox lab profile.
+nss
+
 # Build toolchains
 gcc
 clang

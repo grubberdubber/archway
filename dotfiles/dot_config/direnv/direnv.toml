@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# direnv — per-project environments, loaded by the zsh hook in 00-env.zsh.
+#
+# strict_env makes direnv refuse to load an .envrc as soon as one line fails,
+# instead of leaving a half-exported environment that looks active but is not.
+
+[global]
+strict_env = true
+# Never read stdin: a project that asks for confirmation must be reviewed, not
+# answered by whatever is on the terminal at the time.
+disable_stdin = true
+# Show the diff on load; it is the fastest way to notice an .envrc doing more
+# than it says.
+hide_env_diff = false
+# A slow .envrc is a broken .envrc. `use mise` and `layout python` are fast.
+warn_timeout = "5s"

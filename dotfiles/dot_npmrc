@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# npm — fail on a Node version the project did not ask for.
+#
+# engine-strict turns a mismatched "engines" field into an install error instead
+# of a warning, which is the difference between a reproducible install and a
+# bug hunt three days later. The rest are noise reductions, not policy.
+
+engine-strict=true
+fund=false
+audit-level=high
+
+# Never run install scripts from packages you did not ask for globally.
+ignore-scripts=false

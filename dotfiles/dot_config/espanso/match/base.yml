@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# espanso matches — report scaffolding, not personal data.
+#
+# Nothing here contains a name, address, token or client detail: those belong in
+# espanso's private `match/private.yml`, which is intentionally not tracked.
+# Triggers start with ':' so they never fire in prose.
+
+matches:
+  - trigger: ":date"
+    replace: "{{mydate}}"
+    vars:
+      - name: mydate
+        type: date
+        params:
+          format: "%Y-%m-%d"
+
+  - trigger: ":ts"
+    replace: "{{mytime}}"
+    vars:
+      - name: mytime
+        type: date
+        params:
+          format: "%Y-%m-%d %H:%M"
+
+  - trigger: ":iso"
+    replace: "{{myiso}}"
+    vars:
+      - name: myiso
+        type: date
+        params:
+          format: "%Y-%m-%dT%H:%M:%S%z"
+
+  # A finding skeleton: the five fields a report cannot omit.
+  - trigger: ":finding"
+    replace: |
+      ### FINDING — {{title}}
+
+      **Severity:** {{severity}}
+      **Affected asset:** 
+      **Evidence:** evidence/
+      **Reproduction:**
+      1. 
+      **Impact:**
+      
+      **Remediation:**
+      
+
+  # A scan log line, so the command and its output file are always paired.
+  - trigger: ":scan"
+    replace: "scan <target> -sV -sC -oA scans/<target>  # archived by `scan`"
+
+  # Long commands that are easy to mistype.
+  - trigger: ":bwrap"
+    replace: "jail -n <command>"
+  - trigger: ":oA"
+    replace: "-oA scans/"
+  - trigger: ":ffuf"
+    replace: "fuzz https://<host>/FUZZ -w \"$WORDLISTS/Discovery/Web-Content/raft-medium-directories.txt\""
+  - trigger: ":nmapfull"
+    replace: "scan <target> -p- --min-rate 2000 -T4"

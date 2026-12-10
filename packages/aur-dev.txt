@@ -5,6 +5,10 @@
 # Debugging
 rr                      # record/replay debugger (not in core/extra)
 
+# Text expansion (Wayland build; the plain `espanso` package is not in the AUR).
+# Config lives in dotfiles/dot_config/espanso.
+espanso-wayland
+
 # API / database clients missing from the official repositories
 grpcurl               # gRPC introspection from the shell
 litecli               # SQLite client with completion and syntax colours

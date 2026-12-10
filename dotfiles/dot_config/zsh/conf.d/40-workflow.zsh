@@ -253,38 +253,100 @@ tp() {
   fi
 }
 
-# eng <name>: scaffold an engagement in one command, so recon, scans, loot and
-# notes never end up mixed in $HOME. It creates folders, a direnv file, an empty
-# TARGET and a notes log; it never contacts the target or invents findings.
+# eng — engagements. `eng <name>` scaffolds one; `eng use <name>` activates it in
+# the current shell; `eng` lists them. Everything a lab produces lands in the
+# engagement tree, never in $HOME. It never contacts a target or invents scope.
+_eng_root() {
+  print -r -- "${ARCHWAY_ENG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/engagements}"
+}
+
 eng() {
-  local name=${1:?usage: eng <name>} root dir
-  root=${ARCHWAY_ENG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/engagements}
+  local action=${1:-list} root dir name
+  root=$(_eng_root)
+
+  case $action in
+    list | '')
+      if [[ ! -d $root ]]; then
+        print -r -- "no engagements yet. create one: eng <name>"
+        return 0
+      fi
+      print -r -- "engagements in $root${ENG_NAME:+ (active: $ENG_NAME)}"
+      for dir in "$root"/*(N/); do
+        printf '  %-24s %s\n' "${dir:t}" "$([[ -e $dir/TARGET ]] && head -c 60 -- "$dir/TARGET" 2> /dev/null)"
+      done
+      return 0
+      ;;
+    use)
+      name=${2:?usage: eng use <name>}
+      dir="$root/$name"
+      [[ -d $dir ]] || { print -u2 -- "eng: no such engagement: $name"; return 1; }
+      export ENG_NAME=$name ENG_DIR=$dir
+      print -r -- "eng: $name active ($dir)"
+      return 0
+      ;;
+    status)
+      [[ -n ${ENG_DIR:-} && -d $ENG_DIR ]] || { print -u2 -- 'eng: no active engagement (eng use <name>)'; return 1; }
+      print -r -- "engagement: $ENG_NAME"
+      print -r -- "dir:        $ENG_DIR"
+      [[ -s $ENG_DIR/TARGET ]] && print -r -- "target:     $(head -n1 -- "$ENG_DIR/TARGET")"
+      print -r -- "scans:      $(ls -1 "$ENG_DIR/scans" 2> /dev/null | wc -l)"
+      print -r -- "evidence:   $(ls -1 "$ENG_DIR/evidence" 2> /dev/null | wc -l)"
+      print -r -- "notes:      $(ls -1 "$ENG_DIR/notes" 2> /dev/null | wc -l)"
+      return 0
+      ;;
+  esac
+
+  # Anything else is a name to create.
+  name=$action
+  if [[ $name == */* || $name == .* || $name == -* ]]; then
+    print -u2 -- "eng: invalid name: $name"
+    return 2
+  fi
   dir="$root/$name"
   if [[ -e $dir ]]; then
     print -u2 -- "eng: already exists: $dir"
     return 1
   fi
-  mkdir -p -- "$dir"/{recon,scans,loot,notes} || return 1
+  mkdir -p -- "$dir"/{recon,scans,loot,notes,evidence} || return 1
   # Captures and loot are credentials-adjacent: keep them private to the user.
   chmod 700 -- "$dir" || return 1
   : >| "$dir/TARGET" || return 1
   {
     print -r -- "export ENG_NAME='$name'"
     print -r -- "export ENG_DIR='$dir'"
+    # A per-engagement toolchain: mise reads the pin if the project has one.
+    print -r -- 'command -v mise >/dev/null 2>&1 && use mise'
+    print -r -- 'export WORDLISTS=${WORDLISTS:-/usr/share/seclists}'
   } >| "$dir/.envrc" || return 1
   {
     print -r -- "# $name"
     print -r -- ''
     print -r -- "- started: $(date -Ins)"
-    print -r -- '- scope: write it in ../TARGET (signed authorisation on file)'
+    print -r -- '- scope: write it in TARGET (signed authorisation on file)'
     print -r -- '- rules: own systems, CTF/lab, or signed client scope only'
     print -r -- ''
     print -r -- '## Log'
   } >| "$dir/notes/log.md" || return 1
+  {
+    print -r -- "# $name — report"
+    print -r -- ''
+    print -r -- '## Scope' && print -r -- ''
+    print -r -- '- Assets:' && print -r -- '- Window:' && print -r -- '- Authorisation:'
+    print -r -- '' && print -r -- '## Summary' && print -r -- ''
+    print -r -- '## Findings' && print -r -- ''
+    print -r -- '### F-01 — ' && print -r -- ''
+    print -r -- '**Severity:**  **CVSS:**  ' && print -r -- ''
+    print -r -- '**Evidence:** `evidence/`  ' && print -r -- ''
+    print -r -- '**Reproduction:**  ' && print -r -- ''
+    print -r -- '**Impact:**  ' && print -r -- ''
+    print -r -- '**Remediation:**  ' && print -r -- ''
+    print -r -- '## Appendix' && print -r -- ''
+    print -r -- '- Raw scans: `scans/`' && print -r -- '- Tools and versions:'
+  } >| "$dir/report.md" || return 1
   print -r -- "created $dir"
-  print -r -- '  TARGET      target and scope'
-  print -r -- '  recon/ scans/ loot/ notes/'
-  print -r -- "next: cd $dir && direnv allow && rec"
+  print -r -- '  TARGET      target and scope' && print -r -- '  report.md   finding skeleton' && print -r -- '  recon/ scans/ loot/ notes/ evidence/'
+  print -r -- "next: eng use $name && cd \"\$ENG_DIR\" && direnv allow"
+  print -r -- 'tip: `note "text"` appends to today; `scan <target>` archives nmap output'
 }
 
 # One-shot git housekeeping: registers this machine's repositories with the

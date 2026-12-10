@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# espanso — text expansion that stays out of the way.
+#
+# espanso is an AUR package (see packages/aur-dev.txt). It runs as a user
+# service: `espanso service register` once, then `espanso start`.
+#
+# The backend is explicit: Auto detects Wayland vs X11, which matters because
+# the Wayland backend cannot expand inside some sandboxed clients.
+
+backend: Auto
+toggle_key: OFF
+
+# Do not fight other input methods: no clipboard restore delay games, no
+# notifications on every expansion.
+show_notifications: false
+auto_restart: true
+
+# A search bar for every expansion, on a chord that no terminal uses.
+search_trigger: ":espanso"
+search_shortcut: ALT+SHIFT+E
+
+# Keep the config reloadable without restarting the daemon.
+filter_title: "espanso"

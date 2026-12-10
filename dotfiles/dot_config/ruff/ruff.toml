@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ruff — user-level defaults for every Python project.
+#
+# A project's own pyproject.toml or ruff.toml wins; this file only sets the
+# baseline so a scratch script is still formatted and linted the same way.
+# Line length matches the rest of Archway (88 for Python, 120 for Lua/shell).
+
+line-length = 88
+target-version = "py312"
+indent-width = 4
+
+[lint]
+select = [
+  "E",  # pycodestyle errors
+  "F",  # pyflakes
+  "I",  # import sorting
+  "B",  # bugbear
+  "UP", # pyupgrade
+  "SIM",# simplify
+  "S",  # bandit (security)
+  "C4", # comprehensions
+  "PT", # pytest style
+  "RUF",# ruff-specific
+]
+ignore = [
+  "E501", # line length is the formatter's job
+  "S101", # assert is fine in tests and scripts
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"__init__.py" = ["F401"]
+
+[lint.isort]
+known-first-party = ["src"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true

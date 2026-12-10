@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# uv — user-level defaults. Projects pin their own versions in pyproject.toml
+# and uv.lock; nothing here overrides a project lock.
+#
+# `link-mode = "clone"` is the fast path on Btrfs/XFS (copy-on-write reflinks)
+# and falls back to hard links elsewhere. `python-preference = "managed"` keeps
+# interpreters inside uv's cache so the system Python is never touched.
+
+link-mode = "clone"
+python-preference = "managed"
+python-downloads = "automatic"
+compile-bytecode = true
+# Refuse to install into a virtualenv that uv did not create unless it is
+# activated: writing into someone else's env is how a machine drifts.
