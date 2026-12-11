@@ -3,12 +3,12 @@
 <!--
   Archway for bat/delta — the exact ANSI theme Yazi uses for code previews.
 
-  Yazi's `syntect_theme` is empty, so it falls back to its built-in ANSI theme.
-  That theme uses terminal palette indexes (#RRGGBBAA with AA=00 and RR=index),
-  which is why the preview always matches the active kitty palette. Copying the
-  same scope map here makes bat, delta and Yazi render identical colours without
-  a second palette to keep in sync. Source: sxyazi/yazi yazi-prebuilt ansi_theme
-  (template by Chris Kempson, scheme by Mitchell Kember).
+  Yazi's fallback is its built-in ANSI theme: terminal palette indexes
+  (#RRGGBBAA with AA=00 and RR=index), which follow the active kitty palette.
+  Archway points Yazi's `syntect_theme` at a published copy of this file, so bat,
+  delta and Yazi render identical colours without a second palette to keep in
+  sync. Source: sxyazi/yazi yazi-prebuilt ansi_theme (template by Chris Kempson,
+  scheme by Mitchell Kember).
 
   Exception: `keyword` and `storage` use #B388FF instead of ANSI magenta. On the
   dark background the palette's magenta is too dim for `def`, `if`, `return`,

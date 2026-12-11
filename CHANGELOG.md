@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `bat`/`delta` keywords and storage (`def`, `if`, `return`, `fn`, `let`) use
-  `#B388FF` instead of the dim ANSI magenta; the rest of the Yazi scope map is
-  unchanged.
+- `bat`/`delta`/Yazi keywords and storage (`def`, `if`, `return`, `fn`, `let`)
+  use `#B388FF` instead of the dim ANSI magenta; the rest of the Yazi scope map
+  is unchanged. Yazi gets the same `.tmTheme` through its generated
+  `syntect_theme` path, so the preview no longer falls back to ANSI for code.
+- A fresh shell no longer fails with `defining function based on alias 'zi'`:
+  `30-tools.zsh` only aliases `z=cd`; the interactive picker stays the `zi()`
+  function in `40-workflow.zsh`.
 - `bat` pages through `less --mouse --wheel-lines=3`, so the touchpad and mouse
   wheel scroll long files as well as `j`/`k`; colour and quit-on-one-screen are
   preserved.

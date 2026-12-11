@@ -253,6 +253,12 @@ STUB
   assert_eq 1 "$status"
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/git/config" 'syntax-theme = archway'
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/30-tools.zsh" 'archway-preview "$target"'
+  # Yazi points at the same rendered tmTheme instead of its ANSI fallback.
+  local dest="$SANDBOX/render-yazi"
+  mkdir -p "$dest"
+  theme_render jan "$dest"
+  assert_file_contains "$dest/yazi-theme.toml" 'syntect_theme = "~/.config/yazi/archway-syntax.tmTheme"'
+  assert_file_contains "$dest/archway.tmTheme" '<string>#B388FF</string>'
 }
 
 @test "theme list --names pairs the id with the display name" {

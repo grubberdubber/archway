@@ -434,6 +434,12 @@ theme_publish_generated() {
     fi
     cp -f -- "$THEME_D_DIR/yazi-theme.toml" "$yazi_dir/theme.toml"
     record_managed "$yazi_dir/theme.toml" theme
+    # Yazi's `syntect_theme` points at this copy so its code preview uses the
+    # same #B388FF keywords as bat and delta instead of the ANSI fallback.
+    if [[ -f $THEME_D_DIR/archway.tmTheme ]]; then
+      cp -f -- "$THEME_D_DIR/archway.tmTheme" "$yazi_dir/archway-syntax.tmTheme"
+      record_managed "$yazi_dir/archway-syntax.tmTheme" theme
+    fi
   fi
   for f in "$THEME_D_DIR"/*.tmTheme; do
     [[ -e $f ]] || continue

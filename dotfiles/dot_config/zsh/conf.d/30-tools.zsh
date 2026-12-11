@@ -79,10 +79,10 @@ fi
 
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh --cmd cd)"
-  # `cd` is zoxide-aware; keep the familiar `z` and add the interactive picker
-  # so `zi <text>` filters with fzf instead of jumping on the first match.
+  # `cd` is zoxide-aware; keep the familiar `z`. The interactive picker is the
+  # `zi()` function in 40-workflow, not an alias: zsh refuses to define a
+  # function over an alias (`defining function based on alias 'zi'`).
   alias z=cd
-  alias zi='cd -i'
 fi
 
 if (( $+commands[direnv] )); then

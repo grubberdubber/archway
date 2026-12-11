@@ -34,7 +34,10 @@ count_selected = { fg = "@bg@", bg = "@tertiary@" }
 
 border_symbol = "│"
 border_style = { fg = "@border@" }
-syntect_theme = ""
+# Same tmTheme as bat/delta: Yazi's built-in fallback is ANSI-only and cannot
+# give keywords the higher-contrast #B388FF. archway-syntax.tmTheme is published
+# next to this file by `archway theme set`.
+syntect_theme = "~/.config/yazi/archway-syntax.tmTheme"
 
 [tabs]
 active = { fg = "@bg@", bg = "@primary@", bold = true }

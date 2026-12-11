@@ -356,6 +356,15 @@ print("palette ok")
   assert_eq 0 "$status"
 }
 
+@test "zoxide does not alias over the zi function" {
+  local tools="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/30-tools.zsh"
+  local workflow="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/40-workflow.zsh"
+  assert_file_contains "$tools" 'alias z=cd'
+  run grep -qF 'alias zi' "$tools"
+  assert_eq 1 "$status"
+  assert_file_contains "$workflow" 'zi() {'
+}
+
 @test "bat pages with mouse and touchpad scrolling" {
   local envfile="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/00-env.zsh"
   assert_file_contains "$envfile" 'BAT_PAGER='
