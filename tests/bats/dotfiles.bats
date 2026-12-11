@@ -356,6 +356,15 @@ print("palette ok")
   assert_eq 0 "$status"
 }
 
+@test "bat pages with mouse and touchpad scrolling" {
+  local envfile="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/00-env.zsh"
+  assert_file_contains "$envfile" 'BAT_PAGER='
+  assert_file_contains "$envfile" '--mouse'
+  assert_file_contains "$envfile" '--wheel-lines=3'
+  # The pager keeps bat's colour and less's quit-on-one-screen behaviour.
+  assert_file_contains "$envfile" 'less -R -F -X -i -M --mouse --wheel-lines=3'
+}
+
 @test "archway-preview shows git status and markers for changed files" {
   local repo="$SANDBOX/preview-repo"
   mkdir -p "$repo"

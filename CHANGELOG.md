@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `bat` pages through `less --mouse --wheel-lines=3`, so the touchpad and mouse
+  wheel scroll long files as well as `j`/`k`; colour and quit-on-one-screen are
+  preserved.
 - `bat`, `delta` and Yazi now share one code-highlighting source: the exact ANSI
   theme Yazi uses when `syntect_theme` is empty. Bat's generated `archway`
   tmTheme is that scope map, delta sets `syntax-theme = archway`, and the ANSI

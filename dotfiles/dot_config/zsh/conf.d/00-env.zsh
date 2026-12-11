@@ -18,6 +18,13 @@ export SYSTEMD_LESS='FRXMK'
 if command -v bat > /dev/null 2>&1; then
   export MANPAGER='sh -c '\''col -bx | bat --style=plain --pager=never --language=man'\'''
   export MANROFFOPT='-c'
+  # bat delegates long files to less. Without `--mouse`, less ignores the wheel
+  # and touchpad and only the keyboard scrolls; `--wheel-lines=3` keeps the
+  # gesture from jumping a whole screen per flick. `$LESS` is not reused here
+  # because bat would overwrite it with its own -R when it starts the pager.
+  if command -v less > /dev/null 2>&1; then
+    export BAT_PAGER='less -R -F -X -i -M --mouse --wheel-lines=3'
+  fi
 fi
 
 # Nerd Font glyphs render correctly in kitty; keep UTF-8 explicit.

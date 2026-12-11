@@ -10,6 +10,7 @@ can read a generated file; the rest are static and documented as such.
 |---|---|---|
 | `less` | `zsh/conf.d/00-env.zsh` | `-R -F -X -i -M`; `LESSHISTFILE=-` so no keystroke log is written |
 | `man` | `zsh/conf.d/00-env.zsh` | `MANPAGER` pipes through `col -bx` into `bat --language=man`, with `MANROFFOPT=-c`; falls back to `less` when bat is absent |
+| `bat` | `zsh/conf.d/00-env.zsh` | long files page through `less --mouse --wheel-lines=3`; the touchpad/wheel scrolls, and `j`/`k`/`Space`/`b` still work |
 | `rg` | `~/.config/ripgrep/config` | smart-case, hidden files, build/cache excludes, palette colours |
 | `zoxide` | `zsh/conf.d/30-tools.zsh` | `cd` is replaced only when zoxide exists |
 | `fzf` | `zsh/conf.d/30-tools.zsh` | theme file sourced before `fzf --zsh` |
