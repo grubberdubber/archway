@@ -17,6 +17,25 @@ The profile is discovered from `installs.ini` (then `profiles.ini`) under
 `~/.config/mozilla/firefox` — the XDG layout Firefox 160+ uses — and falls back
 to `~/.mozilla/firefox`.
 
+## The lab profile
+
+`archway applet firefox lab` creates `archway-lab` with the Burp/ZAP proxy, a
+separate history and no password saving. Two more commands keep it usable:
+
+```sh
+archway applet firefox proxy off    # direct connection, for comparison
+archway applet firefox proxy on     # capture again
+archway applet firefox proxy status
+archway applet firefox addons       # FoxyProxy + Wappalyzer pages in that profile
+```
+
+`labproxy [on|off|status]` and `labaddons` are the shell shortcuts. The proxy
+pref lives in the profile's `user.js`; a running browser must be restarted for
+the change. FoxyProxy/Wappalyzer are installed from AMO in the lab profile, not
+preloaded: Firefox does not let a profile force-install arbitrary extensions
+without an enterprise policy, so Archway opens the official pages instead of
+pretending to automate it.
+
 ## What the theme does
 
 - Square everything: tabs, address bar, popups, panels. The compositor already
@@ -106,6 +125,11 @@ own GTK3 picker instead of the portal one. That is not nostalgia:
 
 The in-process GTK3 picker is the dialog this desktop themes (`gtk-3.0/gtk.css`),
 floats (`portal-file-chooser` window rule), and focuses like any other window.
+`environment.d/10-archway-gtk.conf` also sets `GTK_THEME=Adwaita:dark` for the
+portal process, so a chooser that still goes through the portal does not fall
+back to the installed GTK theme. The dialog's Open/Select button is styled as a
+suggested action (accent background); it is not one of the flat titlebar
+buttons, which previously made it look missing on a dark headerbar.
 
 `archway applet firefox` writes `user.js`, which Firefox re-applies at every
 start, so the pref cannot silently flip back after an update.

@@ -15,7 +15,7 @@ can read a generated file; the rest are static and documented as such.
 | `fzf` | `zsh/conf.d/30-tools.zsh` | theme file sourced before `fzf --zsh` |
 | `direnv`, `mise` | `30-tools.zsh` / `~/.config/mise/config.toml` | per-directory versions; nothing pinned globally |
 | `lazygit` | `~/.config/lazygit/config.yml` + `theme.d/lazygit-theme.yml` | merged through `LG_CONFIG_FILE`, so a theme switch repaints it |
-| `delta` | `~/.config/git/config` | side-by-side off (1366px), line numbers, palette colours, `zdiff3` merges |
+| `delta` | `~/.config/git/config` | side-by-side off (1366px), line numbers, `archway` ANSI theme (same scopes as yazi/bat), `zdiff3` merges |
 | `tealdeer` | `~/.config/tealdeer/config.toml` | compact pages, weekly cache update |
 | `fastfetch` | `~/.config/fastfetch/config.jsonc` | no logo, two columns, no slow modules |
 | `ssh` | `~/.config/archway/ssh_config` | included from `~/.ssh/config`; keys and hosts stay in `~/.ssh` |
@@ -24,12 +24,84 @@ can read a generated file; the rest are static and documented as such.
 
 | App | Config | Notes |
 |---|---|---|
-| `zathura` | `~/.config/zathura/zathurarc` | includes `theme.d/zathura-theme`; vim keys, `Ctrl+R` recolour, page-width fit |
-| `mpv` | `~/.config/mpv/{mpv.conf,input.conf}` | `vo=gpu`, `hwdec=auto-safe`, borderless, remembers position, vim seek keys, OSD from `theme.d/mpv-theme.conf` |
-| `imv` | `~/.config/imv/config` | nearest-neighbour scaling, fit-on-open, vim motions |
+| `zathura` | `~/.config/zathura/zathurarc` | includes `theme.d/zathura-theme`; vim keys, `Tab` outline, bookmarks, `Ctrl+R` recolour, page-width fit |
+| `mpv` | `~/.config/mpv/{mpv.conf,input.conf}` | `vo=gpu`, `hwdec=auto-safe`, borderless, remembers position, vim seek keys, frame stepping, stats, OSD from `theme.d/mpv-theme.conf` |
+| `imv` | `~/.config/imv/config` | nearest-neighbour scaling, fit-on-open, vim motions, zoom presets, vertical flip |
 
 Themes render `zathura-theme`, `mpv-theme.conf` and `lazygit-theme.yml`; a theme
 without those modules inherits them from `themes/_shared/`.
+
+### PDF reading (zathura)
+
+`Tab` toggles the outline/index and enters index mode; `b` saves a bookmark,
+`B` lists them, `gb` jumps to one by name. Bookmarks live in zathura's sqlite
+database, so they survive moving the PDF but stay on this machine. `Ctrl+R`
+recolours a bright page; the recolour pair comes from the active theme
+(`recolor-darkcolor`/`recolor-lightcolor`), so a light theme inverts the right
+way. `Ctrl+Left/Right` rotate without leaving the keyboard.
+
+### Thumbnails
+
+`archway-thumb <file>` renders one cached JPEG into
+`~/.cache/archway/thumbs` (video: frame at 10% of the duration; image: scaled to
+480px). The cache key includes path, size and mtime, so an edited file gets a
+new thumbnail. In mpv, `T` saves and notifies the current frame; in imv,
+`Shift+T` does the same. `--width` and `--out` are there for scripts, and
+`--json` prints both paths.
+
+## Tasks (Taskwarrior)
+
+`task` uses `~/.config/taskwarrior/taskrc` and stores data in
+`$XDG_DATA_HOME/task` (exported by `00-env.zsh`). The bar shows a hidden-until-
+nonempty pill with the pending count; it turns yellow when something is due
+today and red when something is overdue. `Super+Alt+A` opens the list in a
+floating terminal (taskwarrior-tui when installed, `task next` otherwise).
+
+```sh
+ta "write the retest note" project:acme due:tomorrow   # capture
+tn                                                     # what is next
+td 12                                                  # complete by id only
+taskui                                                 # TUI / list
+tcount                                                 # one line for a prompt
+```
+
+`tasks.sh count --json` is what the bar calls; `archway applet tasks --help`
+lists the rest. The config sets compact reports and the Jan colours, but never
+syncs: Taskwarrior data is local, and the restic job covers it with the rest of
+the engagement.
+
+## HTTP requests
+
+`~/.config/httpie/config.json` sets HTTPie to print request + response headers
+and body, fail on 4xx/5xx (`--check-status`) and use a 30 s timeout. `req` uses
+`xh` when installed, HTTPie otherwise:
+
+```sh
+req GET https://api.example.test/health
+req POST https://api.example.test/items name=widget
+req -v https://api.example.test/           # verbose, still readable
+```
+
+## Code size and benchmarks
+
+```sh
+loc                        # tokei, excluding build/vendor/cache directories
+loc src/                   # one tree
+bench 'cargo build'        # hyperfine with three warm-up runs
+```
+
+`loc` deliberately excludes `target`, `node_modules`, `vendor`, `dist`, `build`,
+`.git` and `__pycache__`; pass explicit paths when you want them counted.
+
+## Debugging
+
+`~/.config/gdb/gdbinit` turns off pagination, keeps 5000 history lines under
+`~/.local/state/gdb`, prints Intel syntax and pretty structures. Pwndbg is
+loaded when installed (AUR `pwndbg-git`), and the Archway GDB colours are
+sourced **after** it, from `theme.d/gdb-theme`. That file is generated from the
+active palette: with `jan`, addresses are cyan, mnemonics yellow, registers
+cyan-bright and the TUI border purple. `archway theme set <id>` rewrites it;
+GDB only reads it at start, so restart GDB after a theme change.
 
 ## Gaming mode
 
@@ -81,7 +153,8 @@ usage, `4` cancelled (Esc or right click).
 
 ## Thunar
 
-`~/.config/Thunar/thunar.xml` is written to be explicit rather than clever:
+`~/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml` is written to be
+explicit rather than clever:
 
 - single-click off, folders first, ISO dates, details view with the same column
   order everywhere;
@@ -89,7 +162,9 @@ usage, `4` cancelled (Esc or right click).
   new windows open as tabs;
 - client-side decorations off, so Hyprland draws the (square) frame and the
   GTK stylesheet owns the colours;
-- thumbnails local-only with a 64 MB cap, preview pane off on a 768px screen;
+- thumbnails local-only with a 64 MB cap, preview pane on, 210px tree pane;
+- window title is the file name and tabs show the folder name, so `Ctrl+L`
+  shows the full path once instead of above and below the list;
 - recursive search on, case-sensitive off, `Ctrl+scroll` zooms.
 
 `uca.xml` adds: *Open Terminal Here*, *Open in Yazi*, *Edit with Neovim*,

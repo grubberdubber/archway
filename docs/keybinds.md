@@ -20,6 +20,7 @@ Press `Super + /` at any time to open this list in a floating terminal.
 | `super + grave` | Scratchpad terminal (toggle) | `$HOME/.local/bin/archway applet scratchpad term` |
 | `super + shift + grave` | Scratchpad: today's note (toggle) | `$HOME/.local/bin/archway applet scratchpad notes` |
 | `super + alt + o` | Today's note (full terminal) | `kitty --class floating-term -e $HOME/.local/bin/archway applet notes open` |
+| `super + alt + a` | Task list (Taskwarrior) | `kitty --class floating-term -e $HOME/.local/bin/archway applet tasks` |
 | `super + alt + b` | Lab browser (separate profile, proxy) | `firefox -P archway-lab -no-remote` |
 
 ## Navigation

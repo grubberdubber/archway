@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark profile: web assessment.
+#
+# Loaded from Profile > web. Columns carry the five fields a web finding needs:
+# method, host, URI, status and content type. The response time column is the
+# one that turns "it feels slow" into a number in the report.
+gui.column.format: "No.", "%m", "Time", "%t", "Source", "%s", "Destination", "%d", "Protocol", "%p", "Length", "%L", "Info", "%i"
+
+# Keep the capture readable while scrolling: no checksum validation noise.
+ip.check_checksum: FALSE
+tcp.check_checksum: FALSE

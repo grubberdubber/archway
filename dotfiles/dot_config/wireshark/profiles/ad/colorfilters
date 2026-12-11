@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark colour rules: Active Directory profile.
+@Kerberos error@kerberos.error_code != 0@[0,0,0][255,205,210]
+@Kerberos@kerberos@[0,0,0][255,249,196]
+@LDAP bind@ldap.bind_request_simple@[0,0,0][255,224,178]
+@LDAP@ldap@[0,0,0][255,243,224]
+@SMB2 create@smb2.cmd == 5@[0,0,0][212,239,223]
+@SMB@smb || smb2@[0,0,0][225,245,254]
+@NTLM@ntlmssp@[0,0,0][237,231,246]
+@TCP reset@tcp.flags.reset == 1@[255,255,255][198,40,40]

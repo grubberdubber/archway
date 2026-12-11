@@ -1,8 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # archway-preview — preview used by the fzf pickers (Ctrl-T, Alt-C) and by
-# fzf-tab. Directories print as a tree; files print their git changes first
-# (green added, red removed, yellow status) and then the file itself.
+# fzf-tab. Directories print as a tree; files print a compact git status block
+# and their content with the changed lines marked in a gutter left of the line
+# numbers.
 #
 # Read-only: it never writes, stages or commits anything.
 
@@ -12,8 +13,8 @@ path=${1:-}
 case $path in
   -h | --help)
     printf 'usage: archway-preview <path>\n'
-    printf '\nDirectories print an eza tree. Files print a git diff of their\n'
-    printf 'changes (when inside a repository) followed by a bat preview.\n'
+    printf '\nDirectories print an eza tree. Files print a git status block and\n'
+    printf 'their first 120 lines, with +, - and ~ markers left of the numbers.\n'
     exit 0
     ;;
   '')
@@ -29,15 +30,17 @@ esac
 if [ -z "${NO_COLOR:-}" ]; then
   color=always
   reset=$(printf '\033[0m')
-  red=$(printf '\033[31m')
-  green=$(printf '\033[32m')
-  yellow=$(printf '\033[33m')
+  dim=$(printf '\033[2m')
+  add_block=$(printf '\033[42;30m')
+  del_block=$(printf '\033[41;97m')
+  chg_block=$(printf '\033[43;30m')
 else
   color=never
   reset=''
-  red=''
-  green=''
-  yellow=''
+  dim=''
+  add_block=''
+  del_block=''
+  chg_block=''
 fi
 
 if [ -d "$path" ]; then
@@ -54,37 +57,128 @@ fi
 dir=$(dirname -- "$path")
 root=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || root=''
 
+markers=''
+cleanup() {
+  [ -n "$markers" ] && rm -f -- "$markers"
+}
+trap cleanup EXIT HUP INT TERM
+
+added=0
+deleted=0
+changed=0
+ignored=0
+status=''
+
 if [ -n "$root" ]; then
   status=$(git -C "$root" status --porcelain -- "$path" 2> /dev/null | head -n 1)
-  case $status in
-    '')
-      ;;
-    '??'*)
-      printf '%snew file (untracked)%s\n\n' "$green" "$reset"
-      ;;
-    *)
-      # Porcelain v1: XY where X is the index and Y the worktree. Both are
-      # shown so a staged-only change is not mistaken for a clean file.
-      printf '%s%s  %s%s\n\n' "$yellow" "$(printf '%s' "$status" | cut -c1-2)" "$path" "$reset"
-      git -C "$root" diff HEAD --color="$color" -- "$path" 2> /dev/null
-      printf '\n'
-      ;;
-  esac
+  if git -C "$root" check-ignore -q -- "$path" 2> /dev/null; then
+    ignored=1
+  fi
 
-  if [ -f "$root/.gitignore" ] && git -C "$root" check-ignore -q -- "$path" 2> /dev/null; then
-    printf '%signored by .gitignore%s\n\n' "$red" "$reset"
+  if [ -n "$status" ] && [ "$ignored" -eq 0 ]; then
+    markers=$(mktemp "${TMPDIR:-/tmp}/archway-preview.XXXXXX") || markers=''
+    case $status in
+      '??'* | 'A '* | 'AM'*)
+        # A new file has no HEAD side: every line is an addition.
+        added=$(awk 'END { print NR }' "$path")
+        if [ -n "$markers" ]; then
+          awk -v n="$added" 'BEGIN { for (i = 1; i <= n; i++) print i, "+" }' > "$markers"
+        fi
+        ;;
+      *)
+        numstat=$(git -C "$root" diff --numstat HEAD -- "$path" 2> /dev/null | head -n 1)
+        added=$(printf '%s' "$numstat" | cut -f1)
+        deleted=$(printf '%s' "$numstat" | cut -f2)
+        case $added in '' | '-') added=0 ;; esac
+        case $deleted in '' | '-') deleted=0 ;; esac
+
+        if [ -n "$markers" ]; then
+          # One marker per added line of the new file. A hunk that also
+          # removes lines is a change (~); a hunk that only adds is an
+          # addition (+). Unchanged context gets no marker, and pure
+          # deletions have no line in the new file to mark. `-U0` keeps the
+          # output to the lines that actually differ.
+          git -C "$root" diff -U0 --no-color HEAD -- "$path" 2> /dev/null |
+            awk '
+              /^@@/ {
+                new_start = 0
+                if (match($0, /\+[0-9]+(,[0-9]+)?/)) {
+                  spec = substr($0, RSTART + 1, RLENGTH - 1)
+                  split(spec, part, ",")
+                  new_start = part[1] + 0
+                }
+                new_line = new_start
+                deletions = 0
+                next
+              }
+              {
+                kind = substr($0, 1, 1)
+                if (kind == "-") {
+                  deletions++
+                } else if (kind == "+") {
+                  print new_line, (deletions > 0 ? "~" : "+")
+                  new_line++
+                } else if (kind == " ") {
+                  new_line++
+                }
+              }' > "$markers"
+          changed=$(awk '$2 == "~" { n++ } END { print n + 0 }' "$markers")
+        fi
+        ;;
+    esac
+  fi
+
+  if [ "$ignored" -eq 1 ]; then
+    printf '%signored by .gitignore%s\n\n' "$dim" "$reset"
+  elif [ -z "$status" ]; then
+    printf '%sclean%s\n\n' "$dim" "$reset"
+  else
+    # One rectangular block per kind, so the counts read at a glance without
+    # printing the raw `git diff` headers over the code.
+    printf '%s +%s %s %s -%s %s %s ~%s %s\n\n' \
+      "$add_block" "$added" "$reset" \
+      "$del_block" "$deleted" "$reset" \
+      "$chg_block" "$changed" "$reset"
   fi
 fi
 
-# Inside a repository, ask bat for its `changes` style too: the gutter marks the
-# added and removed lines of that file, which reads faster than the diff alone.
-style=numbers
-if [ -n "$root" ] && command -v git > /dev/null 2>&1; then
-  style=numbers,changes
-fi
-
 if command -v bat > /dev/null 2>&1; then
-  bat --style="$style" --color="$color" --line-range=:120 -- "$path"
-elif command -v sed > /dev/null 2>&1; then
+  # ANSI is built into bat and is the same scope map as `archway`; using it
+  # explicitly means the preview never depends on the theme cache being built
+  # and never prints "unknown theme" when Archway has not run yet.
+  bat --theme=ansi --style=plain --color="$color" --line-range=:120 -- "$path"
+else
   sed -n '1,120p' -- "$path"
-fi
+fi |
+  awk -v marks="$markers" -v color="$color" '
+    BEGIN {
+      if (color == "always") {
+        esc = sprintf("%c", 27)
+        g = esc "[32m"
+        y = esc "[33m"
+        reset = esc "[0m"
+      } else {
+        g = ""
+        y = ""
+        reset = ""
+      }
+      if (marks != "") {
+        while ((getline line < marks) > 0) {
+          split(line, field, " ")
+          mark[field[1]] = field[2]
+        }
+        close(marks)
+      }
+    }
+    {
+      m = mark[NR]
+      if (m == "+") {
+        c = g
+      } else if (m == "~") {
+        c = y
+      } else {
+        m = " "
+        c = ""
+      }
+      printf "%s%s%s %4d │ %s\n", c, m, reset, NR, $0
+    }'

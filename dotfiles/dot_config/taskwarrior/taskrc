@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Taskwarrior — one list, XDG data, and the Jan palette.
+#
+# Archway sets TASKRC to this file and TASKDATA to $XDG_DATA_HOME/task in
+# 00-env.zsh, so no task file lands in $HOME and `archway export` can find the
+# data. The config only changes presentation and defaults; nothing here trusts
+# or syncs a remote server.
+#
+# Taskwarrior 3.x keeps its history in the data directory. Back that directory
+# up (restic covers it through the documented engagement/state paths) instead
+# of moving individual files around.
+
+data.location=~/.local/share/task
+
+# One keystroke too many is one task not captured: `task add "..."` must not
+# ask for confirmation. Destructive commands still ask unless -y is passed.
+confirmation=no
+
+# A bare `task` shows what to do next, not the whole backlog.
+default.command=next
+
+# Compact reports for an 80-column terminal. `urgency` stays visible because it
+# is the order the next report uses; the rest is context the reader needs.
+report.next.columns=id,start.active,project,priority,due.relative,description,urgency
+report.next.labels=ID,Active,Project,Pri,Due,Description,Urg
+report.next.sort=urgency-
+
+report.list.columns=id,entry.age,project,tags,priority,due.relative,description
+report.list.labels=ID,Age,Project,Tags,Pri,Due,Description
+report.list.sort=project+,urgency-
+
+# ------------------------------------------------------------------ colour ---
+# 256-colour slots chosen to match themes/jan/palette.toml: cyan for pending,
+# magenta for active, yellow for due, red for overdue. Colour never carries
+# meaning alone: the Due column and the -> markers say the same thing in text.
+color.pending=color14
+color.completed=color10
+color.deleted=color8
+color.active=color13
+color.due=color11
+color.overdue=bold color9
+color.blocked=color9
+color.blocking=color13
+color.header=bold color14
+color.footnote=color8
+color.alternate=on color236
+
+# -------------------------------------------------------------------- time ---
+# Monday starts the week, matching the ISO dates used in notes and reports.
+weekstart=Monday

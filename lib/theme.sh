@@ -33,6 +33,7 @@ declare -gA THEME_TARGETS=(
   [zathura]=zathura-theme
   [mpv]=mpv-theme.conf
   [lazygit]=lazygit-theme.yml
+  [gdb]=gdb-theme
 )
 
 # Templates shared by every theme live here; a theme only ships the modules it

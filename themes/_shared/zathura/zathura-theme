@@ -22,3 +22,14 @@ set completion-highlight-fg "@text@"
 
 set highlight-color "@tertiary@"
 set highlight-active-color "@primary@"
+
+# Index (Tab): the active entry uses the accent, the rest stays quiet.
+set index-bg "@surface@"
+set index-fg "@text_muted@"
+set index-active-bg "@selection_bg@"
+set index-active-fg "@text@"
+
+# Recolour mode (Ctrl+R): dark page on a dark background, bright text on a
+# bright one. Zathura only reads these when recolor is on.
+set recolor-darkcolor "@text@"
+set recolor-lightcolor "@bg@"

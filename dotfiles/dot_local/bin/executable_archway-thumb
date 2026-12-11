@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# archway-thumb — one cached thumbnail for a video frame or an image.
+#
+# Used by mpv (T), imv (Shift+T) and any file-manager preview hook. The cache
+# key includes the path, size and mtime, so editing a file produces a new
+# thumbnail instead of showing a stale frame. Nothing is overwritten outside
+# $XDG_CACHE_HOME/archway/thumbs.
+set -Eeuo pipefail
+
+WIDTH=480
+OUT=''
+JSON=0
+FILE=''
+
+usage() {
+  cat << 'EOF'
+archway-thumb — generate a cached thumbnail
+
+Usage:
+  archway-thumb <file> [--width N] [--out PATH] [--json]
+  archway-thumb --help
+
+Videos: takes the frame at 10% of the duration (1 s fallback) unless the file
+is shorter than 2 s. Images: scales to the requested width. The result is a
+JPEG; the path is printed so a caller can display it. With no --out, the file
+lives in $XDG_CACHE_HOME/archway/thumbs.
+EOF
+}
+
+die() {
+  printf 'archway-thumb: %s\n' "$1" >&2
+  exit "${2:-1}"
+}
+
+have() { command -v "$1" > /dev/null 2>&1; }
+
+while (($#)); do
+  case $1 in
+    -h | --help | help)
+      usage
+      exit 0
+      ;;
+    --width)
+      WIDTH=${2:-}
+      [[ $WIDTH =~ ^[0-9]+$ ]] || die '--width needs a number' 2
+      shift
+      ;;
+    --out)
+      OUT=${2:-}
+      [[ -n $OUT ]] || die '--out needs a path' 2
+      shift
+      ;;
+    --json) JSON=1 ;;
+    -*)
+      die "unknown option: $1 (try --help)" 2
+      ;;
+    *)
+      [[ -z $FILE ]] || die 'only one file at a time' 2
+      FILE=$1
+      ;;
+  esac
+  shift
+done
+
+[[ -n $FILE ]] || die 'usage: archway-thumb <file> [--width N] [--out PATH]' 2
+[[ -f $FILE ]] || die "not a file: $FILE" 2
+have ffmpeg || die 'ffmpeg is required (pacman -S ffmpeg)' 127
+have ffprobe || die 'ffprobe is required (part of ffmpeg)' 127
+
+abs=$(readlink -f -- "$FILE")
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/archway/thumbs
+mkdir -p -- "$cache"
+
+# Cache key: absolute path, size and mtime. A different file or a rewritten one
+# gets a different key; the same file reuses the thumbnail.
+key=$(printf '%s\n%s\n%s\n' "$abs" "$(stat -c '%s' -- "$abs")" "$(stat -c '%Y' -- "$abs")" |
+  sha256sum | cut -c1-20)
+
+if [[ -z $OUT ]]; then
+  OUT=$cache/${key}.jpg
+fi
+
+if [[ ! -f $OUT ]]; then
+  # A seek past the end of a short clip produces no frame: clamp it.
+  seek=0
+  duration=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 -- "$abs" 2> /dev/null || printf '0')
+  if awk -v d="$duration" 'BEGIN { exit !(d + 0 > 2) }'; then
+    seek=$(awk -v d="$duration" 'BEGIN { printf "%.2f", d * 0.10 }')
+  fi
+  mkdir -p -- "$(dirname -- "$OUT")"
+  ffmpeg -nostdin -v error -ss "$seek" -i "$abs" -frames:v 1 \
+    -vf "scale='min($WIDTH,iw)':-1" -q:v 3 -y -- "$OUT" ||
+    die "could not render a thumbnail (codec unsupported?)" 1
+fi
+
+if ((JSON)); then
+  printf '{"file":"%s","thumb":"%s"}\n' \
+    "$(printf '%s' "$abs" | sed 's/\\/\\\\/g; s/"/\\"/g')" \
+    "$(printf '%s' "$OUT" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+else
+  printf '%s\n' "$OUT"
+fi

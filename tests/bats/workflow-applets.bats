@@ -10,6 +10,7 @@ setup() {
   NOTES="$ARCHWAY_ROOT/applets/notes/notes.sh"
   NIGHT="$ARCHWAY_ROOT/applets/nightlight/nightlight.sh"
   SCRATCH="$ARCHWAY_ROOT/applets/scratchpad/scratchpad.sh"
+  TASKS="$ARCHWAY_ROOT/applets/tasks/tasks.sh"
 }
 
 teardown() {
@@ -101,6 +102,37 @@ esac'
   assert_contains "$output" "cancelled"
 }
 
+# ----------------------------------------------------------------- tasks -----
+
+@test "tasks add keeps the description as one quoted argument" {
+  mock_cmd task 'printf "%s\n" "$*" >> "$HOME/task.log"'
+  run "$TASKS" add "fix the parser" project:acme
+  assert_eq 0 "$status"
+  assert_file_contains "$HOME/task.log" "add fix the parser project:acme"
+}
+
+@test "tasks done refuses an id that is not numeric" {
+  mock_cmd task 'printf "%s\n" "$*" >> "$HOME/task.log"'
+  run "$TASKS" done --purge
+  assert_eq 2 "$status"
+  assert_missing "$HOME/task.log"
+}
+
+@test "tasks count prints pending, due and overdue from task" {
+  mock_cmd task 'if [[ $* == *count* ]]; then printf "4\n"; fi'
+  run "$TASKS" --json count
+  assert_eq 0 "$status"
+  assert_eq '{"pending":4,"due":4,"overdue":4}' "$output"
+}
+
+@test "tasks --dry-run never writes a task" {
+  mock_cmd task 'printf "%s\n" "$*" >> "$HOME/task.log"'
+  run "$TASKS" --dry-run add "test"
+  assert_eq 0 "$status"
+  assert_contains "$output" "[dry-run] task add test"
+  assert_missing "$HOME/task.log"
+}
+
 # ----------------------------------------------------------------- notes -----
 
 @test "notes add writes a timestamped line into the engagement" {
@@ -160,6 +192,37 @@ esac'
   assert_contains "$output" "kitty --class scratch-term"
   assert_contains "$output" "togglespecialworkspace term"
   assert_missing "$HOME/hyprctl.log"
+}
+
+@test "archway-preview marks git changes left of the line numbers" {
+  command -v git > /dev/null || skip "git is not installed"
+  command -v bat > /dev/null || skip "bat is not installed"
+  local repo="$BATS_TEST_TMPDIR/repo" preview="$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview"
+  mkdir -p "$repo"
+  git -C "$repo" init -q
+  git -C "$repo" config user.email test@example.invalid
+  git -C "$repo" config user.name Test
+  printf 'alpha\nbeta\ngamma\ndelta\n' > "$repo/file.txt"
+  git -C "$repo" add file.txt
+  git -C "$repo" commit -qm init
+  printf 'alpha\nBETA\ngamma\nnew line\ndelta\n' > "$repo/file.txt"
+
+  run env NO_COLOR=1 "$preview" "$repo/file.txt"
+  assert_eq 0 "$status"
+  # The marker is the first visible character, before the line number.
+  assert_contains "$output" '~    2 │ BETA'
+  assert_contains "$output" '+    4 │ new line'
+  assert_contains "$output" ' +2   -1   ~1 '
+  # The raw diff header is not printed over the code.
+  run grep -F 'diff --git' <<< "$output"
+  assert_eq 1 "$status"
+
+  # An untracked file is all additions, never an empty count.
+  printf 'one\ntwo\n' > "$repo/new.txt"
+  run env NO_COLOR=1 "$preview" "$repo/new.txt"
+  assert_eq 0 "$status"
+  assert_contains "$output" ' +2   -0   ~0 '
+  assert_contains "$output" '+    1 │ one'
 }
 
 @test "scratchpad notes opens the notes applet in a terminal" {

@@ -130,6 +130,7 @@ window#waybar {
 #privacy,
 #custom-recording,
 #custom-failed,
+#custom-tasks,
 #custom-updates,
 #custom-vault,
 #custom-vpn,
@@ -205,12 +206,21 @@ window#waybar {
 #privacy,
 #custom-recording,
 #custom-failed,
+#custom-tasks,
 #custom-updates,
 #custom-vault {
   min-width: 0;
 }
 
 #custom-recording,
+#custom-tasks.warning {
+  color: @warning@;
+}
+
+#custom-tasks.critical {
+  color: @error@;
+}
+
 #custom-failed.critical {
   color: @error@;
   font-weight: 700;

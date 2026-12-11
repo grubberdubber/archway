@@ -18,6 +18,10 @@
     - window 1080x640: 1366x768 is the reference laptop, and 1180x720 plus the
       WM border and gaps overflowed the bottom of the screen.
     - tabs always visible: Ctrl+T and Ctrl+Page_Up/Down get a visible target.
+    - preview pane on: the image preview is the reason the user opens Thunar on
+      a screenshots folder; thumbnails stay LOCAL_ONLY so it is cheap.
+    - window title is the file name, and tabs show the folder name, not the full
+      path: with Ctrl+L open the path must appear once, not twice.
 
   Any key a future Thunar drops is ignored by xfconf, so this stays forward
   compatible.
@@ -34,9 +38,9 @@
   <property name="last-show-hidden" type="bool" value="false"/>
   <property name="last-statusbar-visible" type="bool" value="true"/>
   <property name="last-menubar-visible" type="bool" value="true"/>
-  <!-- 180px keeps the deepest visible folder name readable without eating the
+  <!-- 210px keeps the deepest visible folder name readable without eating the
        file list; the separator is draggable and remembered. -->
-  <property name="last-separator-position" type="int" value="180"/>
+  <property name="last-separator-position" type="int" value="210"/>
   <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_100_PERCENT"/>
   <property name="last-details-view-visible-columns" type="string" value="THUNAR_COLUMN_NAME,THUNAR_COLUMN_SIZE,THUNAR_COLUMN_TYPE,THUNAR_COLUMN_DATE_MODIFIED"/>
   <property name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"/>
@@ -60,15 +64,19 @@
   <property name="misc-thumbnail-mode" type="string" value="THUNAR_THUMBNAIL_MODE_LOCAL_ONLY"/>
   <property name="misc-thumbnail-max-file-size" type="int" value="64"/>
   <property name="misc-thumbnail-draw-frames" type="bool" value="false"/>
-  <!-- A preview column on 768px costs filenames; Space still previews. -->
-  <property name="last-image-preview-visible" type="bool" value="false"/>
+  <!-- The preview pane is on by default: it is how images and documents are
+       recognised without opening them. LOCAL_ONLY thumbnails keep it cheap. -->
+  <property name="last-image-preview-visible" type="bool" value="true"/>
 
   <!-- Square window: Hyprland owns the border, corners and shadow. -->
   <property name="misc-use-csd" type="bool" value="false"/>
-  <property name="misc-small-toolbar-icons" type="bool" value="true"/>
-  <property name="misc-window-title-style" type="string" value="THUNAR_WINDOW_TITLE_STYLE_PATH"/>
+  <!-- Normal, not small, icons: a larger hit target and easier recognition. -->
+  <property name="misc-small-toolbar-icons" type="bool" value="false"/>
+  <!-- Ctrl+L must not show the path twice: the title is the file name and the
+       tab is the folder name; the location entry owns the full path. -->
+  <property name="misc-window-title-style" type="string" value="THUNAR_WINDOW_TITLE_STYLE_FILE_NAME"/>
   <property name="misc-tree-lines-in-tree-sidepane" type="bool" value="true"/>
-  <property name="misc-full-path-in-tab-title" type="bool" value="true"/>
+  <property name="misc-full-path-in-tab-title" type="bool" value="false"/>
 
   <property name="misc-always-show-tabs" type="bool" value="true"/>
   <property name="misc-open-new-window-as-tab" type="bool" value="true"/>

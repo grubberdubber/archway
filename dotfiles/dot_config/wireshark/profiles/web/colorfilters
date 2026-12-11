@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark colour rules: web profile. Format is
+#   @Name@filter@[foreground R,G,B][background R,G,B]
+# Rules are evaluated top-down; a match wins, so broad categories go last.
+@HTTP error@http.response.code >= 400@[0,0,0][255,205,210]
+@HTTP request@http.request@[0,0,0][219,234,255]
+@TLS handshake@tls.handshake@[0,0,0][212,239,223]
+@DNS@dns@[0,0,0][238,238,238]
+@TCP reset@tcp.flags.reset == 1@[255,255,255][198,40,40]

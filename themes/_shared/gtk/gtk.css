@@ -129,8 +129,12 @@ toolbar separator,
   background-color: @border@;
 }
 
-headerbar button,
-.titlebar button {
+/* Only the window controls (close/minimise) are flat. A blanket `headerbar
+ * button` rule also hit the action buttons of a GtkDialog headerbar, and a
+ * transparent "Open"/"Select" button is exactly what made the file-upload
+ * dialog look like it had lost its confirm button. */
+headerbar button.titlebutton,
+.titlebar button.titlebutton {
   background-image: none;
   background-color: transparent;
   border: 1px solid transparent;
@@ -139,10 +143,62 @@ headerbar button,
   padding: 4px 8px;
 }
 
-headerbar button:hover,
-.titlebar button:hover {
+headerbar button.titlebutton:hover,
+.titlebar button.titlebutton:hover {
   background-color: @surface_alt@;
   color: @text@;
+}
+
+/* Dialog/action buttons stay visible on the headerbar and in the action area. */
+headerbar button:not(.titlebutton),
+.dialog-action-area button,
+filechooser actionbar button,
+filechooser .dialog-action-area button {
+  background-image: none;
+  background-color: @surface_alt@;
+  border: 1px solid @border@;
+  box-shadow: none;
+  color: @text@;
+  padding: 5px 14px;
+  min-height: 24px;
+}
+
+headerbar button:not(.titlebutton):hover,
+.dialog-action-area button:hover,
+filechooser actionbar button:hover,
+filechooser .dialog-action-area button:hover {
+  background-color: @overlay@;
+  border-color: @primary@;
+  color: @text@;
+}
+
+/* The affirmative action is the one that must never be missed. */
+headerbar button.suggested-action,
+.dialog-action-area button.suggested-action,
+filechooser actionbar button.suggested-action,
+button.suggested-action {
+  background-image: none;
+  background-color: @primary@;
+  border: 1px solid @primary@;
+  color: @bg@;
+  font-weight: 600;
+}
+
+headerbar button.suggested-action:hover,
+.dialog-action-area button.suggested-action:hover,
+filechooser actionbar button.suggested-action:hover,
+button.suggested-action:hover {
+  background-color: @secondary@;
+  border-color: @secondary@;
+  color: @bg@;
+}
+
+button.destructive-action {
+  background-image: none;
+  background-color: @error@;
+  border: 1px solid @error@;
+  color: @bg@;
+  font-weight: 600;
 }
 
 button {
@@ -392,22 +448,35 @@ scrollbar slider:active {
   background-color: @surface_alt@;
 }
 
+.path-bar,
+.pathbar,
 .thunar .location-bar,
-.thunar .path-bar {
+.thunar .path-bar,
+filechooser .path-bar,
+filechooser .pathbar {
   background-color: @surface@;
   border-bottom: 1px solid @border@;
 }
 
+.path-bar button,
+.pathbar button,
 .thunar .location-bar entry,
-.thunar .path-bar button {
+.thunar .path-bar button,
+filechooser .path-bar button,
+filechooser .pathbar button {
   min-height: 24px;
 }
 
 /* Breadcrumb buttons: flat until hovered, so the toolbar reads as one bar
  * instead of a row of boxes, and the current folder is marked with the accent
- * text instead of a solid block. */
+ * text instead of a solid block. The file chooser uses the same widget outside
+ * the `.thunar` namespace, so the selectors are not scoped to Thunar. */
+.path-bar button,
+.pathbar button,
 .thunar .path-bar button,
-.thunar .location-bar button {
+.thunar .location-bar button,
+filechooser .path-bar button,
+filechooser .pathbar button {
   background-image: none;
   background-color: transparent;
   border: 1px solid transparent;
@@ -416,14 +485,22 @@ scrollbar slider:active {
   padding: 2px 8px;
 }
 
+.path-bar button:hover,
+.pathbar button:hover,
 .thunar .path-bar button:hover,
-.thunar .location-bar button:hover {
+.thunar .location-bar button:hover,
+filechooser .path-bar button:hover,
+filechooser .pathbar button:hover {
   background-color: @surface_alt@;
   color: @text@;
 }
 
+.path-bar button:checked,
+.pathbar button:checked,
 .thunar .path-bar button:checked,
-.thunar .location-bar button:checked {
+.thunar .location-bar button:checked,
+filechooser .path-bar button:checked,
+filechooser .pathbar button:checked {
   background-color: @surface_alt@;
   border-color: @border@;
   color: @primary@;

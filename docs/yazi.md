@@ -4,6 +4,15 @@ Yazi is the TUI file manager (`Super+Alt+E`, or `y` from a shell). It is fast,
 previews images and documents in the terminal, and keeps the keyboard as the
 only input you need.
 
+## Code highlighting
+
+Yazi ships `syntect_theme = ""`, which falls back to its built-in **ANSI**
+theme: code is coloured with the terminal palette, not with a hard-coded tmTheme.
+Archway uses the same theme for `bat` (`themes/_shared/bat/archway.tmTheme` is
+that scope map verbatim) and for `delta` (`syntax-theme = archway`). One palette
+switch therefore repaints the Yazi preview, `bat`, `delta`, `fzf` previews and
+`archway-preview` together, and the three never drift.
+
 ## What Archway manages, and what it does not
 
 - **Theme:** `~/.config/yazi/theme.toml` is generated from the active

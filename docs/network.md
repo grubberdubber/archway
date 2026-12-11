@@ -33,6 +33,19 @@ nmcli connection modify '<name>' wifi-sec.psk-flags 2
 802.1X/EAP networks and captive portals have no PSK to keep; they still ask for
 credentials, which is expected.
 
+## Diagnosis
+
+```sh
+netdiag host.example        # trippy TUI (mtr when trippy is absent)
+netdiag --report host       # ten report rounds, for a ticket
+netwatch                    # per-process bandwidth (bandwhich)
+```
+
+`netdiag` never silently downgrades: without a TTY it prints the report mode,
+and the report cycles are fixed at ten so two runs are comparable. `netwatch`
+uses `bandwhich` when it can read the interfaces; `nethogs` and `iftop` need
+root, so the helper tells you to run them yourself instead of escalating.
+
 ## Command line
 
 ```sh

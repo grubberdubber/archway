@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark colour rules: network troubleshooting profile.
+@Retransmission@tcp.analysis.retransmission@[255,255,255][198,40,40]
+@Duplicate ACK@tcp.analysis.duplicate_ack@[0,0,0][255,224,178]
+@Zero window@tcp.analysis.zero_window@[255,255,255][239,83,80]
+@ICMP@icmp@[0,0,0][255,249,196]
+@ARP@arp@[0,0,0][238,238,238]
+@TCP reset@tcp.flags.reset == 1@[255,255,255][198,40,40]

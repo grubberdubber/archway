@@ -46,8 +46,11 @@ systemctl-tui
 mold
 sccache
 
-# Time tracking for engagements (binary is `timew`).
+# Time tracking and tasks for engagements: `timew` and `task`, plus the TUI
+# that the Super+Alt+A keybind opens when it is installed.
 timew
+task
+taskwarrior-tui
 
 # certutil, needed to import a lab CA into the Firefox lab profile.
 nss

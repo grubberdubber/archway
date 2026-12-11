@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# espanso — report scaffolding for authorised work.
+#
+# Forms ask for the few fields a finding cannot omit, then insert a skeleton
+# that already has the heading levels, the evidence path and the retest block.
+# No client name, host, token or scope is stored here; those arrive from the
+# form or from the engagement's report.md.
+#
+# Triggers start with ':' so they never fire in prose. Add personal snippets to
+# espanso's private match file (not tracked).
+
+matches:
+  # Engagement header: scope, window and exclusions up front, because a report
+  # without them is not evidence of anything.
+  - trigger: ":scope"
+    form: |
+      <form>
+        <label>Client / engagement</label>
+        <text name="client" placeholder="ACME">
+        <label>Testing window</label>
+        <text name="window" placeholder="2026-01-10 to 2026-01-14">
+        <label>In-scope assets (comma separated)</label>
+        <text name="assets" placeholder="10.10.10.0/24, app.example.test">
+        <label>Out of scope</label>
+        <text name="exclusions" placeholder="production payments, third-party SaaS">
+      </form>
+    replace: |
+      # {{form.client}} — engagement
+
+      **Window:** {{form.window}}
+      **In scope:** {{form.assets}}
+      **Out of scope:** {{form.exclusions}}
+      **Authorisation:** written scope on file (attach reference)
+      **Tester:** 
+
+  # Finding skeleton. `:finding` used to insert empty {{placeholders}}; the
+  # form makes the three fields that decide severity mandatory.
+  - trigger: ":finding"
+    form: |
+      <form>
+        <label>Title</label>
+        <text name="title" placeholder="Reflected XSS in search parameter">
+        <label>Severity</label>
+        <list name="severity">
+          <choice>Critical</choice>
+          <choice>High</choice>
+          <choice>Medium</choice>
+          <choice>Low</choice>
+          <choice>Informational</choice>
+        </list>
+        <label>Affected asset</label>
+        <text name="asset" placeholder="https://app.example.test/search">
+        <label>CVSS vector (optional)</label>
+        <text name="vector" placeholder="CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N">
+      </form>
+    replace: |
+      ### FINDING — {{form.title}}
+
+      **Severity:** {{form.severity}}
+      **Affected asset:** {{form.asset}}
+      **CVSS:** {{form.vector}}
+      **Evidence:** evidence/
+
+      #### Summary
+
+      #### Reproduction
+      1. 
+      2. 
+      3. 
+
+      #### Impact
+
+      #### Remediation
+
+      #### References
+
+  # A web finding table, for the summary section of a report.
+  - trigger: ":weblog"
+    replace: |
+      | # | Finding | Severity | Asset | Status |
+      |---|---------|----------|-------|--------|
+      | 1 |  |  |  | Open |
+
+  # Recon notes: one row per host, with the port and the service version, so
+  # the table can be pasted into the report without reformatting.
+  - trigger: ":hosts"
+    replace: |
+      | Host | Port | Service | Version | Notes |
+      |------|------|---------|---------|-------|
+      |  |  |  |  |  |
+
+  # CVSS line that matches the template above.
+  - trigger: ":cvss"
+    replace: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H (9.8)"
+
+  # Post-exploitation / attack-path paragraph.
+  - trigger: ":attack"
+    replace: |
+      **Attack path:** initial access via  →  → objective.
+      **Proof:** command output in evidence/; no persistence or data
+      exfiltration was performed outside the agreed scope.
+
+  # Retest block: every closed finding needs a date and a result.
+  - trigger: ":retest"
+    replace: |
+      #### Retest — {{mydate}}
+      - Result: fixed / partially fixed / not fixed
+      - Evidence: evidence/
+      - Notes:
+    vars:
+      - name: mydate
+        type: date
+        params:
+          format: "%Y-%m-%d"
+
+  # MITRE ATT&CK reference line.
+  - trigger: ":mitre"
+    replace: "MITRE ATT&CK: T#### — Technique name (https://attack.mitre.org/techniques/T####)"
+
+  # Evidence hash line. The empty value is deliberate: paste the output of
+  # `sha256sum` next to the file name.
+  - trigger: ":sha"
+    replace: "`sha256sum <file>` → `                                        `  <file>"
+
+  # Report outline with the sections an assessor is expected to deliver.
+  - trigger: ":report"
+    replace: |
+      # Assessment report
+
+      1. Executive summary
+      2. Scope and rules of engagement
+      3. Methodology
+      4. Findings (ordered by severity)
+      5. Attack narrative
+      6. Remediation priorities
+      7. Retest results
+      8. Appendix: evidence index and tooling
+
+  # A one-line task capture that survives being pasted into a terminal.
+  - trigger: ":task"
+    replace: "task add \"\" project:"

@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# archway-thumb-notify — generate a thumbnail and show it in a notification.
+#
+# Kept as a separate command so mpv's input.conf does not need shell quoting:
+#   T run archway-thumb-notify "${path}"
+set -u
+
+file=${1:-}
+[ -n "$file" ] || {
+  printf 'usage: archway-thumb-notify <file>\n' >&2
+  exit 2
+}
+
+thumb=$(archway-thumb "$file" 2> /dev/null) || {
+  printf 'archway-thumb-notify: could not render a thumbnail\n' >&2
+  exit 1
+}
+
+if command -v notify-send > /dev/null 2>&1; then
+  notify-send -i "$thumb" "Thumbnail" "$thumb" || true
+else
+  printf '%s\n' "$thumb"
+fi

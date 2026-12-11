@@ -1,0 +1,8 @@
+{
+  "default_options": [
+    "--print=hb",
+    "--style=monokai",
+    "--check-status",
+    "--timeout=30"
+  ]
+}

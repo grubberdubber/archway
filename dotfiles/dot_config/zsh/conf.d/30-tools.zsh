@@ -51,26 +51,17 @@ if (( $+commands[fzf] )); then
       --preview-label ' Preview ' --preview-label-pos '27:bottom' --color 'preview-border:magenta,preview-label:magenta:bold'
     # Preview for every completion, not only `cd`/`eza`/`bat`: `ls dir/`,
     # `nvim dir/`, `vi`, `nano`, `cat` and friends all get a directory tree or a
-    # file preview. The snippet runs in a fresh zsh, so it stays inline instead
-    # of calling a shell function. fzf-tab exports `$realpath` and `$word`.
+    # file preview. `archway-preview` owns the layout: git + / - / ~ blocks and a
+    # marker column left of the line numbers, never the raw `git diff` header.
+    # fzf-tab exports `$realpath` and `$word`.
     zstyle ':fzf-tab:complete:*:*' fzf-preview '
       target=${realpath:-$word}
-      if [[ -d $target ]] && command -v eza >/dev/null; then
+      if command -v archway-preview >/dev/null; then
+        archway-preview "$target"
+      elif [[ -d $target ]] && command -v eza >/dev/null; then
         eza --tree --level=2 --icons=always --color=always -- "$target"
       elif [[ -f $target ]] && command -v bat >/dev/null; then
-        root=$(git -C "${target:h}" rev-parse --show-toplevel 2>/dev/null)
-        if [[ -n $root ]]; then
-          st=$(git -C "$root" status --porcelain -- "$target" 2>/dev/null | head -n 1)
-          if [[ -n $st ]]; then
-            printf "\033[33m%s\033[0m\n\n" "${st[1,2]}"
-            git -C "$root" diff HEAD --color=always -- "$target" 2>/dev/null
-            printf "\n"
-          fi
-          # Inside a repository, bat marks the changed lines in its gutter too.
-          bat --style=numbers,changes --color=always --line-range=:80 -- "$target"
-        else
-          bat --style=numbers --color=always --line-range=:80 -- "$target"
-        fi
+        bat --style=numbers --color=always --line-range=:120 -- "$target"
       fi'
     # `ls` is an alias for eza, so an `eza` rule would win over the generic
     # preview and hide the file content; only `cd` gets the listing override.
@@ -78,7 +69,7 @@ if (( $+commands[fzf] )); then
       zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath'
     fi
     if (( $+commands[bat] )); then
-      zstyle ':fzf-tab:complete:bat:*' fzf-preview 'bat --color=always $realpath'
+      zstyle ':fzf-tab:complete:bat:*' fzf-preview 'archway-preview "${realpath:-$word}"'
     fi
     zstyle ':fzf-tab:*' fzf-bindings 'space:accept'
     zstyle ':fzf-tab:*' accept-line enter
@@ -88,6 +79,10 @@ fi
 
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh --cmd cd)"
+  # `cd` is zoxide-aware; keep the familiar `z` and add the interactive picker
+  # so `zi <text>` filters with fzf instead of jumping on the first match.
+  alias z=cd
+  alias zi='cd -i'
 fi
 
 if (( $+commands[direnv] )); then
@@ -115,6 +110,32 @@ fi
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
+
+# Readable HTTP from the shell. xh's output is HTTPie-shaped; httpie is the
+# fallback. `req GET https://host/api` prints request and response headers and
+# body, and --check-status makes 4xx/5xx fail the command.
+if (( $+commands[xh] )); then
+  req() { xh --style=monokai --print=hHbB "$@" ; }
+elif (( $+commands[http] )); then
+  req() { http --print=hb --style=monokai "$@" ; }
+fi
+
+# Size and speed of a codebase, not of its build directory.
+if (( $+commands[tokei] )); then
+  loc() {
+    tokei --exclude target,node_modules,vendor,dist,build,.git,__pycache__ "$@"
+  }
+fi
+
+if (( $+commands[hyperfine] )); then
+  bench() {
+    if (( ! $# )); then
+      print -u2 -- 'usage: bench <command...>'
+      return 2
+    fi
+    hyperfine --warmup 3 "$@"
+  }
+fi
 
 # Last word on key bindings. fzf loads before atuin and binds Ctrl-R in every
 # keymap; sheldon may add more. Atuin is initialised here so Ctrl-R opens its

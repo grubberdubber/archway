@@ -11,7 +11,7 @@ command_timeout = 500
 
 format = """
 $os$username$hostname$container$directory\
-$git_branch$git_status${custom.venv}${custom.vpn}$status$cmd_duration $character"""
+$git_branch$git_state$git_status${custom.venv}${custom.vpn}$status$cmd_duration $character"""
 
 palette = "android_mount"
 
@@ -57,6 +57,12 @@ symbol = "\ue725 "
 # yellow branch name. Each module owns one leading space and no trailing one.
 style = "fg:@orange@"
 format = "[ $all_status$ahead_behind]($style)"
+
+[git_state]
+# REBASE/MERGE/BISECT in progress, in warning colour: a half-finished operation
+# is the one thing that must never be forgotten between two prompts.
+style = "fg:@warning@ bold"
+format = "[ \\($state( $progress_current/$progress_total)\\)]($style)"
 
 # Double chevrons as in the reference prompt: `❯❯` green normally, yellow in vi
 # command mode, red after a failure. A literal `>>` was dropped because it reads

@@ -547,6 +547,15 @@ command = "kitty --class floating-term -e $HOME/.local/bin/archway applet notes 
 category = "apps"
 description = "Today's note (full terminal)"
 
+# Taskwarrior in a floating terminal. The applet picks taskwarrior-tui when it
+# is installed, so the same chord works with or without the TUI.
+[[keybind]]
+id = "tasks"
+keys = "super + alt + a"
+command = "kitty --class floating-term -e $HOME/.local/bin/archway applet tasks"
+category = "apps"
+description = "Task list (Taskwarrior)"
+
 [[keybind]]
 id = "vpn-menu"
 keys = "super + shift + v"

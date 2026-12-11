@@ -7,8 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `bat`, `delta` and Yazi now share one code-highlighting source: the exact ANSI
+  theme Yazi uses when `syntect_theme` is empty. Bat's generated `archway`
+  tmTheme is that scope map, delta sets `syntax-theme = archway`, and the ANSI
+  indexes follow the active kitty palette, so a theme switch repaints all three
+  together.
+- fzf-tab previews (and Ctrl-T/Alt-C) no longer print a raw `git diff HEAD`
+  above the file. `archway-preview` shows compact `+`/`-`/`~` blocks and puts the
+  marker column left of the line numbers; untracked files count every line as an
+  addition.
+- Browser file pickers (Firefox/Chromium in-process, and the portal chooser) are
+  opaque, centred and bounded at `70% 72%`; they no longer inherit the
+  translucent floating-window rule or open past the screen edge.
+- Thunar no longer shows the path twice with `Ctrl+L`: the window title is the
+  file name and tabs show the folder name. The preview pane is on, the tree pane
+  is 210px, toolbar icons are normal size and every row keeps the keyboard focus
+  ring.
+- The GTK file chooser opened from a web upload (in-process or portal) now uses
+  the Archway palette and keeps its confirm button visible. Only window controls
+  are flat headerbar buttons; dialog actions keep a surface, the affirmative
+  action uses the accent, and `environment.d/10-archway-gtk.conf` exports
+  `GTK_THEME=Adwaita:dark` to the systemd user manager so portal-launched
+  choosers start from the same neutral base as Thunar.
+
 ### Added
 
+- Taskwarrior: `~/.config/taskwarrior/taskrc` (XDG data, compact reports, Jan
+  colours), `ta`/`tn`/`td`/`taskui`/`tcount` shell helpers, the `tasks` applet,
+  a hidden-until-nonempty waybar pill (yellow when due today, red when
+  overdue) and `Super+Alt+A`. `taskwarrior-tui` is installed by the developer
+  profile; without it the applet falls back to `task next`.
+- Espanso gained form-driven report templates (`:scope`, `:finding`, `:retest`,
+  `:report`) plus CVSS, attack-path, host-table and hash snippets in
+  `match/report.yml`; the old broken `:finding` placeholders are gone.
+- zathura: `Tab` outline, `b`/`B`/`gb` bookmarks, `Ctrl+Left/Right` rotation,
+  theme-generated index and recolour colours. mpv: frame stepping, playlist
+  navigation, loop, aspect cycle, stats and `T` thumbnail. imv: zoom presets,
+  vertical flip and `Shift+T` thumbnail.
+- `archway-thumb` / `archway-thumb-notify`: cached 480px thumbnails for images
+  and videos, keyed by path, size and mtime, used by mpv and imv.
+- sqlmap is wrapped to write into the engagement (`scans/sqlmap/`), with
+  `sqlmap-profiles`/`sqlmap-profile` tamper sets; wpscan always saves JSON under
+  `scans/wpscan/`.
+- Firefox lab profile: `firefox proxy on|off|status` flips the proxy in
+  `user.js`, and `firefox addons` opens the FoxyProxy/Wappalyzer pages in that
+  profile. `labproxy`/`labaddons` shell shortcuts.
+- Wireshark profiles `web`, `ad` and `net` with per-case columns and colour
+  rules; `pcap` captures to the engagement without sudo.
+- `netdiag` (trippy TUI or ten-round report, mtr fallback) and `netwatch`
+  (bandwhich, with an explicit message when nethogs/iftop would need root).
+- GDB theme target: `~/.config/gdb/gdbinit` (pwndbg when installed, history
+  under XDG state) plus `theme.d/gdb-theme`, generated from the active palette
+  — Jan renders cyan addresses, yellow mnemonics, bright-cyan registers and a
+  purple TUI border. `pwndbg-git` is in the developer AUR manifest.
+- HTTPie defaults (`--check-status`, request + response, 30 s timeout) and the
+  `req` helper (xh, HTTPie fallback); `loc` (tokei, build directories excluded)
+  and `bench` (hyperfine, three warm-up runs); git aliases `st`, `lg`, `last`,
+  `unstage`, `amend`, `fixup`, `root`, `branches`; zoxide `z`/`zi`.
 - `archway restic init|backup|snapshots|restore|check|timer|status`: encrypted,
   incremental backups of `~/.config/archway`, the engagements directory and
   `~/notes`. The repository path and the *path* to the password file live in

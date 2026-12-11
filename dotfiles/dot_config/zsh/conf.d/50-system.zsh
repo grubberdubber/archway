@@ -41,6 +41,47 @@ nightlight() {
   esac
 }
 
+# Network diagnosis with a real interface. `netdiag host` opens trippy's TUI;
+# `netdiag --report host` prints ten rounds, which is what goes in a ticket.
+# mtr is the fallback, and ping is the last resort.
+netdiag() {
+  local report=0 host
+  if [[ ${1:-} == --report ]]; then
+    report=1
+    shift
+  fi
+  host=${1:?usage: netdiag [--report] <host>}
+  shift
+  if (( report == 0 )) && [[ -t 1 ]] && (( $+commands[trippy] )); then
+    exec trippy --dns-resolve-method system "$host"
+  fi
+  if (( $+commands[trippy] )); then
+    trippy --mode report --report-cycles 10 --dns-resolve-method system "$host"
+  elif (( $+commands[mtr] )); then
+    mtr -rwzc 10 "$host"
+  else
+    ping -c 10 "$host"
+  fi
+}
+
+# Per-process bandwidth. bandwhich needs privileges for packet capture; when it
+# cannot read the interfaces it fails loudly instead of printing zeros, so the
+# fallbacks are nethogs and iftop, then the kernel counters.
+netwatch() {
+  if (( $+commands[bandwhich] )); then
+    exec bandwhich
+  elif (( $+commands[nethogs] )); then
+    print -u2 -- 'netwatch: nethogs needs root; run it yourself as: sudo nethogs'
+    return 1
+  elif (( $+commands[iftop] )); then
+    print -u2 -- 'netwatch: iftop needs root; run it yourself as: sudo iftop'
+    return 1
+  else
+    print -u2 -- 'netwatch: install bandwhich, nethogs or iftop'
+    return 127
+  fi
+}
+
 # State of the encrypted backup timer, one line each.
 backup-status() {
   if (( ! $+commands[systemctl] )); then

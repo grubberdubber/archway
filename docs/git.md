@@ -21,6 +21,18 @@ editor. It also sets two things that change your workflow:
     format = ssh
 ```
 
+## Aliases and delta
+
+`git st`, `lg`, `last`, `unstage`, `amend`, `fixup`, `root` and `branches` are
+read-only or explicitly reversible helpers. `unstage` is `restore --staged`
+(the modern spelling of `reset HEAD`), `amend` keeps the message and `fixup`
+creates a `--fixup` commit for interactive rebase. No alias rewrites published
+history or force-pushes.
+
+`delta` is the pager with line numbers, hyperlinks and the palette's moved-line
+colours; `interactive.diffFilter = delta --color-only` keeps `git add -p`
+readable as well.
+
 ## Signed commits with your SSH key
 
 Signing with SSH reuses the key you already push with; GitHub shows the commit

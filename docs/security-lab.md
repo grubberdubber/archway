@@ -102,6 +102,36 @@ TLS, SMB, Kerberos, LDAP, RDP, clear-text credentials and a SYN-only beaconing
 heuristic. A pacman upgrade does not remove a group; see
 [hardening.md](hardening.md) for the `setcap` alternative.
 
+### Profiles per case
+
+`~/.config/wireshark/profiles/` ships three ready profiles:
+
+- **web** — method/host/URI/status columns, HTTP errors and requests tinted;
+- **ad** — Kerberos, LDAP, SMB and NTLM rules, name resolution off so the
+  capture does not leak engagement hostnames to DNS;
+- **net** — delta-time column, retransmissions, duplicate ACKs and ICMP tinted,
+  checksum validation on because a bad checksum is the finding.
+
+Choose one in *Edit > Configuration Profiles*. `pcap <interface>` writes a
+`.pcapng` into `captures/` (engagement or cwd) without `sudo`; `pcap` with no
+arguments lists interfaces. Membership in the `wireshark` group is still the
+privilege grant, never a setuid wrapper.
+
+## SQL injection and WordPress
+
+`sqlmap` is wrapped so every session writes into
+`scans/sqlmap/` inside the engagement. `sqlmap-profile` adds a named tamper set:
+
+```sh
+sqlmap-profiles                    # basic | waf | heavy
+sqlmap -u 'https://target/item?id=1' --batch
+sqlmap-profile waf -u 'https://target/item?id=1' --batch
+```
+
+The wrapper never forces `--batch`, `--risk` or `--level`; those change what
+the tool does, and the operator owns that decision. `wpscan` always writes
+`scans/wpscan/wpscan-<stamp>.json` unless `--output` is given.
+
 ## Fuzzing defaults
 
 `~/.config/ffuf/ffufrc` sets 40 threads, a 10 s timeout, depth-2 recursion,

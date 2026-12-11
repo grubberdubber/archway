@@ -20,6 +20,7 @@ JSON=0
 MODE='theme'
 PROFILE=''
 THEME=''
+PROXY_STATE=''
 PREF_WRITE=1
 LAB_CA=''
 LAB_PROXY='127.0.0.1:8080'
@@ -43,6 +44,10 @@ Usage:
   lab        create ~/.config/mozilla/firefox/archway-lab, point it at the
              Burp/ZAP proxy and (optionally) trust a lab CA in that profile
              only. Launch with: firefox -P archway-lab -no-remote
+  proxy on|off|status
+             flip the lab profile between the intercepting proxy and a direct
+             connection without opening about:config
+  addons     open the FoxyProxy and Wappalyzer pages in the lab profile
   status     show the profile, whether the theme is installed and the state of
              the file-picker pref.
 
@@ -289,7 +294,7 @@ lab_apply() {
 // Archway lab profile — generated, edit applets/firefox/firefox.sh instead.
 // Purpose: hostile-input browsing, proxy interception, no daily history.
 
-// Everything goes through Burp/ZAP unless the proxy is turned off in the UI.
+// Everything goes through Burp/ZAP unless firefox.sh proxy off is used.
 user_pref("network.proxy.type", 1);
 user_pref("network.proxy.http", "$proxy_host");
 user_pref("network.proxy.http_port", $proxy_port);
@@ -299,6 +304,11 @@ user_pref("network.proxy.share_proxy_settings", true);
 // Without this, localhost traffic bypasses the proxy and the app under test
 // never appears in Burp.
 user_pref("network.proxy.allow_hijacking_localhost", true);
+// No proxy exceptions: an intranet host bypassing Burp is a blind spot.
+user_pref("network.proxy.no_proxies_on", "");
+// Keep DNS on the proxy path; DoH would resolve names outside the capture.
+user_pref("network.trr.mode", 5);
+user_pref("network.dns.disablePrefetch", true);
 
 // Trust the enterprise/user CA store only in this profile; the CA itself is
 // imported by --ca, never by copying a file into the profile.
@@ -327,7 +337,64 @@ EOF
 
   printf 'firefox: lab profile ready: %s\n' "$profile"
   printf 'firefox: launch with: firefox -P archway-lab -no-remote\n'
+  printf 'firefox: extensions: archway applet firefox addons\n'
   notify 'lab profile ready (proxy + separate history)'
+}
+
+# Turn the proxy off for a direct comparison, or back on for capture. The
+# setting lives in user.js, so it survives a restart and stays in this profile.
+lab_proxy_toggle() {
+  local state=$1 profile="$CONFIG_HOME/mozilla/firefox/archway-lab"
+  local file="$profile/user.js" value
+  [[ -f $profile/user.js ]] || die 'lab profile not created yet; run: firefox.sh lab' 3
+  case $state in
+    on) value=1 ;;
+    off) value=0 ;;
+    status)
+      sed -n 's/^user_pref("network.proxy.type", \([01]\)).*/proxy type: \1 (1=proxy, 0=direct)/p' \
+        "$profile/user.js" | head -n1
+      return 0
+      ;;
+    *)
+      die 'usage: firefox.sh proxy on|off|status' 2
+      ;;
+  esac
+  if ((DRY_RUN)); then
+    printf '[dry-run] set network.proxy.type=%s in %s\n' "$value" "$file"
+    return 0
+  fi
+  if grep -q '^user_pref("network.proxy.type", ' "$file"; then
+    sed -i "s/^user_pref(\"network.proxy.type\", [01]);/user_pref(\"network.proxy.type\", $value);/" "$file"
+  else
+    printf 'user_pref("network.proxy.type", %s);\n' "$value" >> "$file"
+  fi
+  if [[ $value == 1 ]]; then
+    notify 'lab proxy on'
+    printf 'firefox: lab proxy on (restart the lab browser if it is open)\n'
+  else
+    notify 'lab proxy off (direct)'
+    printf 'firefox: lab proxy off (restart the lab browser if it is open)\n'
+  fi
+}
+
+# FoxyProxy and Wappalyzer are AMO add-ons: opening their pages in the lab
+# profile is the only honest install path, because Firefox does not let a
+# profile preload arbitrary extensions without an enterprise policy.
+lab_addons() {
+  command -v firefox > /dev/null 2>&1 || die 'firefox is not installed' 3
+  local -a urls=(
+    'https://addons.mozilla.org/firefox/addon/foxyproxy-standard/'
+    'https://addons.mozilla.org/firefox/addon/wappalyzer/'
+  )
+  printf 'firefox: opening add-on pages in the lab profile\n'
+  printf '  FoxyProxy Standard — per-host proxy switching inside the browser\n'
+  printf '  Wappalyzer          — stack fingerprint for the target\n'
+  printf 'Install both, then keep Burp/ZAP as the FoxyProxy default.\n'
+  if ((DRY_RUN)); then
+    printf '[dry-run] firefox -P archway-lab -no-remote %s\n' "${urls[*]}"
+    return 0
+  fi
+  firefox -P archway-lab -no-remote "${urls[@]}" > /dev/null 2>&1 &
 }
 
 # ----------------------------------------------------------------- main ----
@@ -366,7 +433,13 @@ while (($#)); do
       ;;
     --ca=*) LAB_CA=${1#*=} ;;
     --*) die "unknown option: $1" 2 ;;
-    *) MODE=$1 ;;
+    *)
+      if [[ $MODE == proxy && -z ${PROXY_STATE:-} ]]; then
+        PROXY_STATE=$1
+      else
+        MODE=$1
+      fi
+      ;;
   esac
   shift
 done
@@ -374,6 +447,8 @@ done
 case $MODE in
   theme | apply) apply_theme ;;
   lab) lab_apply ;;
+  proxy) lab_proxy_toggle "${PROXY_STATE:-status}" ;;
+  addons) lab_addons ;;
   status) status ;;
   *) die "unknown command: $MODE (try --help)" 2 ;;
 esac

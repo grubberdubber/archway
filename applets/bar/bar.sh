@@ -71,6 +71,39 @@ section_failed() {
   emit "$(icon f071) ${count}" "failed:\n${list}" critical
 }
 
+# Taskwarrior: pending count, with due/overdue in the tooltip and in the
+# colour. The module stays hidden at zero, like the failed-units one, so a
+# cleared list leaves no dead pill behind.
+_task_count() {
+  task rc.verbose=nothing rc.confirmation=off rc.color=off "$@" count 2> /dev/null |
+    awk 'END { print $1 + 0 }'
+}
+
+section_tasks() {
+  if ! have task; then
+    emit ""
+    return 0
+  fi
+  export TASKRC=${TASKRC:-${XDG_CONFIG_HOME:-$HOME/.config}/taskwarrior/taskrc}
+  export TASKDATA=${TASKDATA:-${XDG_DATA_HOME:-$HOME/.local/share}/task}
+  local pending due overdue next cls
+  pending=$(_task_count +PENDING)
+  due=$(_task_count +PENDING due.before:tomorrow)
+  overdue=$(_task_count +PENDING due.before:now)
+  if [[ ${pending:-0} -eq 0 ]]; then
+    emit ""
+    return 0
+  fi
+  next=$(task rc.verbose=nothing rc.confirmation=off rc.color=off rc.defaultwidth=52 \
+    next limit:3 2> /dev/null || true)
+  cls=normal
+  [[ ${due:-0} -gt 0 ]] && cls=warning
+  [[ ${overdue:-0} -gt 0 ]] && cls=critical
+  emit "$(icon f0ae) ${pending}" \
+    "${pending} pending · ${due} due today · ${overdue} overdue\n\n${next}\nclick: task list" \
+    "$cls"
+}
+
 # Pending package updates. `checkupdates` is offline-safe (sync db copy).
 # The pill stays visible at zero: hiding it made the button look broken ("the
 # updates button does nothing") exactly when the system was up to date.
@@ -445,7 +478,7 @@ usage: bar.sh <section>
 sections:
   recording | failed | updates | vault | vpn | net | notifications
   resources | disk | nightlight | power-profile | scratchpad | language
-  media | gaming
+  media | gaming | tasks
 
   updates --list           print pending updates (no lock, safe to click)
   nightlight --toggle      turn the night light on or off
@@ -462,6 +495,7 @@ main() {
   case $section in
     recording) section_recording ;;
     failed) section_failed ;;
+    tasks) section_tasks ;;
     updates)
       if [[ ${2:-} == --list ]]; then updates_list; else section_updates; fi
       ;;

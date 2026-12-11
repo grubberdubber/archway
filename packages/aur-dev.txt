@@ -4,6 +4,7 @@
 
 # Debugging
 rr                      # record/replay debugger (not in core/extra)
+pwndbg-git              # GDB plugin: heap, registers, context; themed by Archway
 
 # Text expansion (Wayland build; the plain `espanso` package is not in the AUR).
 # Config lives in dotfiles/dot_config/espanso.

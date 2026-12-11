@@ -29,6 +29,15 @@ set dbus-service "true"
 # Links open in the browser without a confirmation prompt.
 set link-open-external "true"
 
+# --- Index and bookmarks ------------------------------------------------
+# Tab opens the outline (when the PDF has one) and switches to index mode; a
+# second Tab closes it. `b` saves a bookmark, `B` lists them, `gb` jumps to a
+# named one. Bookmarks live in zathura's sqlite database, not in the PDF.
+map <Tab> toggle_index
+map b feedkeys ":bmark "
+map B feedkeys ":blist<Return>"
+map gb feedkeys ":bjump "
+
 # --- Keys (on top of zathura's vim defaults) ----------------------------
 # j/k scroll one line, J/K one page: the defaults scroll half a page, which
 # loses the reader's place.
@@ -39,9 +48,14 @@ map K scroll full-up
 map <C-d> scroll half-down
 map <C-u> scroll half-up
 
-# Ctrl+R recolours (dark mode for bright slides), Ctrl+I inverts.
+# Ctrl+R recolours (dark mode for bright slides), Ctrl+I inverts. The recolour
+# palette is generated from the active theme (recolor-darkcolor/lightcolor).
 map <C-r> recolor
 map <C-i> invert
+
+# Page rotation and zoom without reaching for the command line.
+map <C-Left> rotate-cw
+map <C-Right> rotate-ccw
 
 # Ctrl+Shift+C copies the selection and clears it, like a terminal.
 map <C-S-c> feedkeys ":exec \"set selection-clipboard clipboard\"<Return>"

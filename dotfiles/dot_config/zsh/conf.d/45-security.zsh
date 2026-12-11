@@ -80,6 +80,28 @@ fuzz() {
   ffuf -u "$url" -o "$dir/fuzz-${stamp}.json" -of json "$@"
 }
 
+# Capture to the engagement as your user. Membership in the `wireshark` group
+# gives dumpcap its privileges (docs/security-lab.md); `pcap` never elevates.
+pcap() {
+  if (( ! $+commands[tshark] )); then
+    print -u2 -- 'pcap: tshark is not installed (pacman -S wireshark-cli)'
+    return 127
+  fi
+  if (( ! $# )); then
+    tshark -D
+    printf '\nusage: pcap <interface> [tshark capture args...]\n'
+    return 0
+  fi
+  local iface=$1 dir out stamp
+  shift
+  dir="$(_eng_dir || print -r -- "$PWD")/captures"
+  mkdir -p -- "$dir" || return 1
+  stamp=$(date +%Y%m%d-%H%M%S)
+  out="$dir/capture-${stamp}.pcapng"
+  printf 'pcap: %s  (Ctrl-C stops the capture)\n' "$out"
+  command tshark -i "$iface" -w "$out" "$@"
+}
+
 # ------------------------------------------------------------------ notes ---
 
 # `note "text"` appends a timestamped line to today's note. The applet owns the
@@ -143,6 +165,94 @@ jail() {
     --die-with-parent \
     --new-session \
     -- "$@"
+}
+
+# ---------------------------------------------------------------- web apps ---
+
+# Per-tool scan directory, inside the active engagement or ./scans.
+_eng_tool_dir() {
+  local tool=${1:?usage: _eng_tool_dir <tool>} dir
+  dir="$(_eng_dir || print -r -- "$PWD")/scans/$tool"
+  mkdir -p -- "$dir" || return 1
+  print -r -- "$dir"
+}
+
+# sqlmap, with the output directory pinned to the engagement. Session files
+# live there too, so a resumed run never reads a stale session from $HOME.
+# Everything else is the user's: no forced --batch, no forced tamper, no
+# injected --risk/--level (those change what the tool does, not where it writes).
+sqlmap() {
+  if (( ! $+commands[sqlmap] )); then
+    print -u2 -- 'sqlmap: not installed on the host; use the lab container'
+    return 127
+  fi
+  local dir arg has_out=0
+  for arg in "$@"; do
+    [[ $arg == --output-dir || $arg == --output-dir=* ]] && has_out=1
+  done
+  dir=$(_eng_tool_dir sqlmap) || return 1
+  if (( has_out )); then
+    command sqlmap "$@"
+  else
+    command sqlmap --output-dir "$dir" "$@"
+  fi
+}
+
+# sqlmap tamper profiles. A WAF is a hypothesis, not a default: pick one
+# explicitly, and read sqlmap's output when a payload is filtered.
+typeset -gA SQLMAP_TAMPERS=(
+  basic 'space2comment,between,randomcase'
+  waf 'space2comment,between,randomcase,charunicodeencode,percentage,modsecurityversioned'
+  heavy 'space2comment,between,randomcase,charunicodeencode,percentage,modsecurityversioned,apostrophemask,multiplespaces,unionalltounion'
+)
+
+sqlmap-profiles() {
+  local name
+  for name in ${(ok)SQLMAP_TAMPERS}; do
+    printf '%-6s %s\n' "$name" "${SQLMAP_TAMPERS[$name]}"
+  done
+}
+
+# `sqlmap-profile waf -u https://target/item?id=1`
+sqlmap-profile() {
+  local name=${1:-} names
+  names=${(kj:|:)SQLMAP_TAMPERS}
+  if [[ -z ${SQLMAP_TAMPERS[$name]:-} ]]; then
+    print -u2 -- "usage: sqlmap-profile <${names}> [sqlmap args...]"
+    return 2
+  fi
+  shift
+  sqlmap --tamper="${SQLMAP_TAMPERS[$name]}" "$@"
+}
+
+# wpscan always writes JSON into the engagement; a WordPress test without a
+# saved output is a finding you cannot reproduce.
+wpscan() {
+  if (( ! $+commands[wpscan] )); then
+    print -u2 -- 'wpscan: not installed on the host; use the lab container'
+    return 127
+  fi
+  local dir arg has_out=0
+  for arg in "$@"; do
+    [[ $arg == --output || $arg == --output=* || $arg == -o ]] && has_out=1
+  done
+  dir=$(_eng_tool_dir wpscan) || return 1
+  if (( has_out )); then
+    command wpscan "$@"
+  else
+    command wpscan --format json --output "$dir/wpscan-$(date +%Y%m%d-%H%M%S).json" "$@"
+  fi
+}
+
+# Lab browser proxy without about:config. `labproxy` prints the state,
+# `labproxy off` compares a response directly, `labproxy on` captures again.
+labproxy() {
+  archway applet firefox proxy "${1:-status}"
+}
+
+# FoxyProxy + Wappalyzer install pages, opened in the lab profile.
+labaddons() {
+  archway applet firefox addons
 }
 
 # ----------------------------------------------------------------- cracker ---

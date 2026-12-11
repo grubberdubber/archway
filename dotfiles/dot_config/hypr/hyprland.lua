@@ -127,10 +127,12 @@ hl.window_rule({
   suppress_event = "maximize",
 })
 
--- Floating windows are translucent: an overlay opened with Super+Shift+F, the
--- scratchpad and the dialogs all let the layout behind show through instead of
--- covering it with an opaque sheet. Text stays fully opaque; only the surface
--- fades. The rule is dynamic, so it also applies when a tiled window is floated.
+-- Floating windows are translucent: an overlay opened with Super+Shift+F and
+-- the scratchpads let the layout behind show through. Dialogs and file pickers
+-- opt back out below: text over a webpage is unreadable, and a picker whose
+-- background is transparent looks broken. Text stays fully opaque; only the
+-- surface fades. The rule is dynamic, so it also applies when a tiled window is
+-- floated.
 hl.window_rule({
   name = "floating-translucent",
   match = { float = true },
@@ -198,6 +200,25 @@ hl.window_rule({
   float = true,
   center = true,
   size = "72% 78%",
+  opacity = "1.0 1.0",
+})
+
+-- Firefox/Chromium draw their own GTK picker in-process, so it carries the
+-- browser class and never matched the portal rule: it opened tiled (or floated
+-- at its requested size), inherited `floating-translucent`, and the page behind
+-- showed through the file list. The dialog title is the stable part across
+-- browsers, so match it exactly; a page that happens to be titled "Open File"
+-- is rare enough not to float the main window.
+hl.window_rule({
+  name = "browser-file-chooser",
+  match = {
+    class = "^(firefox|firefox-esr|librewolf|LibreWolf|chromium|google-chrome|brave-browser|microsoft-edge|thorium)$",
+    title = "^(File Upload|Open File|Choose File|Select File|Upload File|Abrir archivo|Seleccionar archivo|Subir archivo)$",
+  },
+  float = true,
+  center = true,
+  size = "70% 72%",
+  opacity = "1.0 1.0",
 })
 
 -- Session components. Started from the compositor so they exit with it; when

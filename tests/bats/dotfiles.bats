@@ -22,6 +22,15 @@ teardown() {
   assert_eq 1 "$status"
 }
 
+@test "every zsh conf module parses" {
+  command -v zsh > /dev/null || skip "zsh is not installed in this environment"
+  local file
+  for file in "$ARCHWAY_ROOT"/dotfiles/dot_config/zsh/conf.d/*.zsh; do
+    run zsh -n "$file"
+    assert_eq 0 "$status" "$file did not parse"
+  done
+}
+
 @test "workflow helpers are valid zsh and stay local" {
   # The Arch CI container ships bash only; the check runs on a real Arch host.
   command -v zsh > /dev/null || skip "zsh is not installed in this environment"
@@ -135,8 +144,14 @@ teardown() {
   assert_file_contains "$xfconf" 'name="misc-always-show-tabs" type="bool" value="true"'
   # The tree pane is what makes the hierarchy keyboard-navigable.
   assert_file_contains "$xfconf" 'THUNAR_SIDEPANE_TREE'
-  assert_file_contains "$xfconf" 'name="last-separator-position" type="int" value="180"'
+  assert_file_contains "$xfconf" 'name="last-separator-position" type="int" value="210"'
   assert_file_contains "$xfconf" 'name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"'
+  # Preview is on, but thumbnails stay local: no network-mount churn.
+  assert_file_contains "$xfconf" 'name="last-image-preview-visible" type="bool" value="true"'
+  # Ctrl+L shows the full path once: title is the file, tab is the folder.
+  assert_file_contains "$xfconf" 'THUNAR_WINDOW_TITLE_STYLE_FILE_NAME'
+  assert_file_contains "$xfconf" 'name="misc-full-path-in-tab-title" type="bool" value="false"'
+  assert_file_contains "$xfconf" 'name="misc-small-toolbar-icons" type="bool" value="false"'
   # Thunar never read the old per-app copy, and its values contradicted these.
   [[ ! -e $ARCHWAY_ROOT/dotfiles/dot_config/Thunar/thunar.xml ]]
   # GTK apps start from a neutral dark base so the palette wins everywhere.
@@ -189,6 +204,9 @@ teardown() {
   assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'applet window overlay'
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'name = "floating-translucent"'
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'opacity = "0.93 0.90"'
+  # The browser's in-process picker opts out: opaque, centred and bounded.
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'name = "browser-file-chooser"'
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" 'opacity = "1.0 1.0"'
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/conf.d/20-keybinds.lua" 'SUPER + SHIFT + F'
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/conf.d/20-keybinds.lua" 'applet window overlay'
 }
@@ -338,7 +356,7 @@ print("palette ok")
   assert_eq 0 "$status"
 }
 
-@test "archway-preview shows git status and diff for changed files" {
+@test "archway-preview shows git status and markers for changed files" {
   local repo="$SANDBOX/preview-repo"
   mkdir -p "$repo"
   git -C "$repo" init -q
@@ -350,16 +368,17 @@ print("palette ok")
 
   local preview plain
   preview=$(env -u NO_COLOR "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/mod.txt")
-  [[ $preview == *'diff --git'* ]]
-  [[ $preview == *line2* ]]
-  # Yellow status and green additions (git --color=always splits the markers).
-  [[ $preview == *$'\033[33m'* ]]
-  [[ $preview == *$'\033[32m'* ]]
+  # The raw diff header is gone; the changed line is marked left of its number.
+  [[ $preview != *'diff --git'* ]]
+  # Green addition marker and a green status block.
+  [[ $preview == *$'\033[42;30m'* ]]
+  [[ $preview == *$'\033[32m+'* ]]
   preview=$(env -u NO_COLOR "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/new.txt")
-  [[ $preview == *'new file (untracked)'* ]]
-  # NO_COLOR must strip the escape sequences.
+  [[ $preview == *'+1'* ]]
+  # NO_COLOR strips the escape sequences and keeps the marker column.
   plain=$(env NO_COLOR=1 "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/mod.txt")
-  [[ $plain == *'diff --git'* ]]
+  [[ $plain != *'diff --git'* ]]
+  [[ $plain == *'+    2 │ line2'* ]]
   [[ $plain != *$'\033['* ]]
 }
 
@@ -495,6 +514,16 @@ print("palette ok")
   assert_eq 0 "$status"
   run dotfiles_source_exists "$ARCHWAY_ROOT/dotfiles/dot_config/git/hooks/removed-hook"
   assert_eq 1 "$status"
+}
+
+@test "GTK file chooser keeps a visible confirm button and a dark base" {
+  local theme="$ARCHWAY_ROOT/themes/_shared/gtk/gtk.css"
+  assert_file_contains "$theme" "headerbar button.titlebutton"
+  assert_file_contains "$theme" "headerbar button:not(.titlebutton)"
+  assert_file_contains "$theme" "button.suggested-action"
+  assert_file_contains "$theme" "filechooser .dialog-action-area button"
+  # Portal/Thunar processes get the same neutral base as the session.
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/environment.d/10-archway-gtk.conf" "GTK_THEME=Adwaita:dark"
 }
 
 @test "git signs commits and routes every repository through one hook dir" {

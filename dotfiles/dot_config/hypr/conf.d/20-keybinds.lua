@@ -15,6 +15,7 @@ hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("rofi -show run -display-name 'Arch
 hl.bind("SUPER + grave", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet scratchpad term"))
 hl.bind("SUPER + SHIFT + grave", hl.dsp.exec_cmd("$HOME/.local/bin/archway applet scratchpad notes"))
 hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("kitty --class floating-term -e $HOME/.local/bin/archway applet notes open"))
+hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd("kitty --class floating-term -e $HOME/.local/bin/archway applet tasks"))
 hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("firefox -P archway-lab -no-remote"))
 
 -- --- navigation ---

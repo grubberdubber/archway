@@ -43,6 +43,11 @@ export GOPATH="${GOPATH:-$HOME/.local/share/go}"
 export npm_config_cache="${npm_config_cache:-${XDG_CACHE_HOME:-$HOME/.cache}/npm}"
 export PYTHONUSERBASE="${PYTHONUSERBASE:-$HOME/.local}"
 
+# Taskwarrior reads ~/.taskrc and writes ~/.task by default. Point both at XDG
+# so the data is in one place, easy to back up and easy to export.
+export TASKRC="${TASKRC:-${XDG_CONFIG_HOME:-$HOME/.config}/taskwarrior/taskrc}"
+export TASKDATA="${TASKDATA:-${XDG_DATA_HOME:-$HOME/.local/share}/task}"
+
 # ssh-agent from the Bitwarden/keyring agent, if present.
 export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
 

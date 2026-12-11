@@ -6,6 +6,18 @@
 [init]
 	defaultBranch = main
 
+# Read-only or reversible shortcuts only. `amend` and `unstage` do not rewrite
+# published history; anything destructive stays a full command the user types.
+[alias]
+	st = status -sb
+	lg = log --graph --oneline --decorate --all
+	last = log -1 --stat
+	unstage = restore --staged
+	amend = commit --amend --no-edit
+	fixup = commit --fixup
+	root = rev-parse --show-toplevel
+	branches = branch -vv
+
 [pull]
 	rebase = true
 
@@ -69,12 +81,14 @@
 	side-by-side = false
 	hyperlinks = true
 	true-color = auto
-	syntax-theme = none
+	# Same ANSI theme as yazi/bat: syntax colours come from the terminal palette
+	# (the active Archway theme), so git diff, bat and yazi never drift apart.
+	syntax-theme = archway
 	minus-style = "syntax #3a1d1d"
 	minus-emph-style = "syntax #5a2a2a"
 	plus-style = "syntax #12291c"
 	plus-emph-style = "syntax #1d4530"
-	file-style = "#8AB4F8"
+	file-style = "blue"
 	hunk-header-style = "file line-number"
 	hunk-header-decoration-style = "blue box"
 	file-decoration-style = "blue ul"

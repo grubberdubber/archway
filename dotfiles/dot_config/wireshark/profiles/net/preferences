@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark profile: network troubleshooting.
+#
+# Delta time and the info column answer "what happened next"; the absolute time
+# stays out of the way. Checksums are validated here because a bad checksum is
+# the finding, not noise.
+gui.column.format: "No.", "%m", "Delta", "%t", "Source", "%s", "Destination", "%d", "Protocol", "%p", "Length", "%L", "Info", "%i"
+ip.check_checksum: TRUE
+tcp.check_checksum: TRUE

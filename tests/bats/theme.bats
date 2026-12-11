@@ -152,6 +152,18 @@ STUB
   assert_file_contains "$dest/hyprland.lua" "gaps_out = 8"
 }
 
+@test "GDB theme renders the active palette for disassembly and TUI" {
+  local dest="$SANDBOX/render"
+  mkdir -p "$dest"
+  theme_render jan "$dest"
+  assert_file_contains "$dest/gdb-theme" "set style address foreground #27FBFE"
+  assert_file_contains "$dest/gdb-theme" "set style disassembler mnemonic foreground #F3E430"
+  assert_file_contains "$dest/gdb-theme" "set style disassembler register foreground #43FBFF"
+  assert_file_contains "$dest/gdb-theme" "set style tui-active-border foreground #27FBFE"
+  run grep -n '@[a-z_]*@' "$dest/gdb-theme"
+  assert_eq 1 "$status"
+}
+
 @test "the prompt marks vi command mode with a yellow chevron" {
   local dest="$SANDBOX/render"
   mkdir -p "$dest"
@@ -226,6 +238,17 @@ STUB
   # No counter rule and no `<` loading marker in the search bar.
   assert_file_contains "$dest/fzf.sh" '--info=hidden'
   assert_file_contains "$dest/fzf.sh" "prompt:#"
+}
+
+@test "bat and delta use yazi's ANSI theme, not a second palette" {
+  # Yazi falls back to its built-in ANSI theme; the same scope map here keeps
+  # bat, delta and the preview identical without another palette to maintain.
+  assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#02000000</string>'
+  assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>Archway ANSI</string>'
+  run grep -qF '@bg@' "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme"
+  assert_eq 1 "$status"
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/git/config" 'syntax-theme = archway'
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/30-tools.zsh" 'archway-preview "$target"'
 }
 
 @test "theme list --names pairs the id with the display name" {

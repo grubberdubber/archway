@@ -2,8 +2,8 @@
 
 Thunar is the GUI file manager (`Super+E`); `Super+Alt+E` opens yazi in a
 floating terminal. It is configured as a keyboard-first details view: ISO dates,
-folders first, no image-preview pane, no client-side decorations, and a window
-that fits the reference 1366x768 screen.
+folders first, a preview pane, no client-side decorations, and a window that
+fits the reference 1366x768 screen.
 
 ## One source of truth
 
@@ -25,13 +25,16 @@ drift, so it was removed. The context-menu actions still live in
 |---|---|---|
 | view | details, folders first, ISO dates | files are read, not browsed by icon |
 | `last-side-pane` | tree | arrow keys walk the whole hierarchy, so you reach a Desktop folder without typing a path; `Ctrl+E` toggles the pane and the View menu switches to Shortcuts |
-| `last-separator-position` | 180 | deep folder names stay readable and the separator is draggable |
+| `last-separator-position` | 210 | deep folder names stay readable and the separator is draggable |
 | `last-sort-column` | name | a predictable order, folders first |
 | `last-window-width/height` | 1080x640 | 1180x720 plus the WM border overflowed a 768p screen |
 | `misc-use-csd` | `false` | Hyprland draws the border; a GTK headerbar ignored the palette and left a light strip |
 | `misc-thumbnail-mode` | `LOCAL_ONLY` | `ALWAYS` repaints the list while thumbnails arrive (the flicker) and runs tumbler on network mounts |
 | `misc-thumbnail-draw-frames` | `false` | one less box per row on a dense list |
-| `last-image-preview-visible` | `false` | the preview column costs filenames; `Space` still previews |
+| `last-image-preview-visible` | `true` | images and documents are recognised without opening them; thumbnails stay `LOCAL_ONLY` |
+| `misc-window-title-style` | file name | the title is the file, not a second copy of the path |
+| `misc-full-path-in-tab-title` | `false` | tabs show the folder name; `Ctrl+L` is the only full path |
+| `misc-small-toolbar-icons` | `false` | larger icons are easier to recognise and click |
 | `misc-always-show-tabs` | `true` | `Ctrl+T` and `Ctrl+Page_Up/Down` get a visible target |
 | `misc-single-click` | `false` | a trackpad tap should select, not open |
 
@@ -47,12 +50,27 @@ the pane with the View menu.
 ## Colours
 
 GTK apps start from a neutral dark base and are recoloured by the generated
-`~/.config/gtk-3.0/archway.css` (imported from `gtk-3.0/gtk.css`). The session
-sets `GTK_THEME=Adwaita:dark` in `hyprland.lua`; without it Thunar loaded
-whatever GTK theme the user had installed and the widgets the stylesheet does
-not cover kept a foreign palette, which is what produced the mismatched toolbar
-and light strips. File choosers opened from a browser go through
-`xdg-desktop-portal-gtk`, which reads the same settings, so they match.
+`~/.config/gtk-3.0/archway.css` (imported from `gtk-3.0/gtk.css`). Two places
+set that base: `hyprland.lua` exports `GTK_THEME=Adwaita:dark` for session apps,
+and `~/.config/environment.d/10-archway-gtk.conf` exports it to the systemd user
+manager, which is what launches `xdg-desktop-portal-gtk` and dialogs started
+through it. Without the second one, a portal file chooser (for example the
+upload dialog of a web page) ran with the user's old GTK theme while everything
+else was on the Archway palette.
+
+The chooser's action buttons are part of the theme too. Window controls are the
+only flat headerbar buttons; the Open/Select action keeps a visible surface and
+the affirmative button uses the accent, because a transparent headerbar button
+made the upload dialog look as if it had no confirm button. The same rules cover
+`.dialog-action-area` and `filechooser` for GTK3 dialogs that do not use a
+headerbar.
+
+Browsers that draw the picker in-process (Firefox, Chromium) do not use the
+portal class. `hyprland.lua` has a second rule that matches the browser class
+and the dialog title (`File Upload`, `Open File`, and their Spanish forms),
+centres it at `70% 72%` and forces `opacity = 1.0 1.0`. Without it the picker
+inherited the translucent floating-window rule, so the page behind showed
+through the file list and the dialog could open larger than the screen.
 
 ## Custom actions
 

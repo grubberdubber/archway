@@ -47,6 +47,7 @@
       "privacy",
       "custom/recording",
       "custom/failed",
+      "custom/tasks",
       "custom/updates",
       "custom/vault"
     ]
@@ -156,6 +157,17 @@
     // `systemctl --failed` printed and the window closed before it could be
     // read. The `read` waits on the terminal itself, not on waybar's stdin.
     "on-click": "kitty --class floating-term -e sh -c 'systemctl --failed --no-pager; printf \"\n%s\n\" \"Press Enter to close\"; read -r _ </dev/tty'",
+    "tooltip": true
+  },
+  // Taskwarrior: hidden while the list is empty. Left click opens the task
+  // list in a floating terminal; the applet picks taskwarrior-tui when it is
+  // installed and falls back to `task next`. The tooltip carries the next
+  // three tasks so the bar never grows just to show a backlog.
+  "custom/tasks": {
+    "exec": "$HOME/.local/bin/archway-bar tasks",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "kitty --class floating-term -e $HOME/.local/bin/archway applet tasks",
     "tooltip": true
   },
   "custom/updates": {

@@ -1,0 +1,36 @@
+# Archway — GDB colours. Generated; sourced from ~/.config/gdb/gdbinit.
+#
+# GDB 12+ accepts #RRGGBB in `set style`. The theme is applied after pwndbg so
+# the disassembly, addresses and TUI borders follow the desktop instead of
+# whichever palette pwndbg shipped with. Styling is cosmetic: turning it off
+# (`set style enabled off`) must never change debugger behaviour.
+
+set style enabled on
+
+# Source and execution
+set style address foreground @primary@
+set style address intensity bold
+set style function foreground @primary@
+set style function intensity bold
+set style filename foreground @secondary@
+set style line-number foreground @text_muted@
+set style variable foreground @text@
+set style variable intensity bold
+set style metadata foreground @text_muted@
+
+# Messages
+set style title foreground @tertiary@
+set style title intensity bold
+set style highlight foreground @bg@
+set style highlight background @selection@
+
+# Disassembly and TUI
+set style disassembler enabled on
+set style disassembler mnemonic foreground @tertiary@
+set style disassembler mnemonic intensity bold
+set style disassembler register foreground @secondary@
+set style disassembler immediate foreground @primary@
+set style disassembler comment foreground @text_muted@
+set style disassembler symbol foreground @primary@
+set style tui-border foreground @border@
+set style tui-active-border foreground @primary@

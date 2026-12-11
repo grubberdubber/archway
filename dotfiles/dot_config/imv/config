@@ -30,3 +30,11 @@ animate = false
 <Shift+r> = reset
 # Space toggles fit-to-window, which is the one key a mouse user also needs.
 <Space> = fit
+# Cached thumbnail (also useful for pasting into a report).
+<Shift+t> = exec archway-thumb-notify "$imv_current_file"
+# Zoom presets that do not depend on the wheel.
+<Shift+0> = zoom actual
+<Shift+1> = zoom -50
+<Shift+2> = zoom 50
+# Rotate and flip are on Shift+h/l already; add vertical flip for scans.
+<Shift+v> = flip vertical

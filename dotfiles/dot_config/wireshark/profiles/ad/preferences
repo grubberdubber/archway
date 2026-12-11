@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wireshark profile: Active Directory.
+#
+# The useful view for Kerberos/LDAP/SMB is the frame number, the source and the
+# protocol-specific info column. No resolution: a reverse lookup of every DC
+# during a capture is noise (and a leak of the engagement's hostnames).
+gui.column.format: "No.", "%m", "Time", "%t", "Source", "%s", "Destination", "%d", "Protocol", "%p", "Length", "%L", "Info", "%i"
+name_resolve: FALSE
+ip.check_checksum: FALSE
+tcp.check_checksum: FALSE
