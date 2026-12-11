@@ -9,6 +9,10 @@
   same scope map here makes bat, delta and Yazi render identical colours without
   a second palette to keep in sync. Source: sxyazi/yazi yazi-prebuilt ansi_theme
   (template by Chris Kempson, scheme by Mitchell Kember).
+
+  Exception: `keyword` and `storage` use #B388FF instead of ANSI magenta. On the
+  dark background the palette's magenta is too dim for `def`, `if`, `return`,
+  `fn` and `let`; #B388FF keeps 7.2:1 contrast against the base backgrounds.
 -->
 <plist version="1.0">
   <dict>
@@ -52,7 +56,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#05000000</string>
+          <string>#B388FF</string>
         </dict>
       </dict>
       <dict>
@@ -107,7 +111,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#05000000</string>
+          <string>#B388FF</string>
         </dict>
       </dict>
       <dict>

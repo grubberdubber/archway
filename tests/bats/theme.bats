@@ -245,6 +245,10 @@ STUB
   # bat, delta and the preview identical without another palette to maintain.
   assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#02000000</string>'
   assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>Archway ANSI</string>'
+  # Keywords/storage are the explicit high-contrast exception (#B388FF).
+  assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#B388FF</string>'
+  run grep -c '<string>#B388FF</string>' "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme"
+  assert_eq 2 "$output"
   run grep -qF '@bg@' "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme"
   assert_eq 1 "$status"
   assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/git/config" 'syntax-theme = archway'

@@ -9,9 +9,11 @@ only input you need.
 Yazi ships `syntect_theme = ""`, which falls back to its built-in **ANSI**
 theme: code is coloured with the terminal palette, not with a hard-coded tmTheme.
 Archway uses the same theme for `bat` (`themes/_shared/bat/archway.tmTheme` is
-that scope map verbatim) and for `delta` (`syntax-theme = archway`). One palette
-switch therefore repaints the Yazi preview, `bat`, `delta`, `fzf` previews and
-`archway-preview` together, and the three never drift.
+that scope map, with one deliberate exception) and for `delta`
+(`syntax-theme = archway`). `keyword` and `storage` — `def`, `if`, `return`,
+`fn`, `let` — use `#B388FF` instead of ANSI magenta, which is too dim on the
+dark background. One palette switch still repaints the Yazi preview, `bat`,
+`delta`, `fzf` previews and `archway-preview` together.
 
 ## What Archway manages, and what it does not
 
