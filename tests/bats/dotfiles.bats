@@ -393,10 +393,12 @@ print("palette ok")
   [[ $preview == *$'\033[32m+'* ]]
   preview=$(env -u NO_COLOR "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/new.txt")
   [[ $preview == *'+1'* ]]
+  # Marker first and coloured, number/pipe white, code starts reset.
+  [[ $preview == *$'\033[32m+\033[0m\033[38;2;230;237;243m 1 │\033[0m'* ]]
   # NO_COLOR strips the escape sequences and keeps the marker column.
   plain=$(env NO_COLOR=1 "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/mod.txt")
   [[ $plain != *'diff --git'* ]]
-  [[ $plain == *'+    2 │ line2'* ]]
+  [[ $plain == *'+ 2 │ line2'* ]]
   [[ $plain != *$'\033['* ]]
 }
 

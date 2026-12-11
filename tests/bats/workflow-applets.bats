@@ -210,8 +210,8 @@ esac'
   run env NO_COLOR=1 "$preview" "$repo/file.txt"
   assert_eq 0 "$status"
   # The marker is the first visible character, before the line number.
-  assert_contains "$output" '~    2 │ BETA'
-  assert_contains "$output" '+    4 │ new line'
+  assert_contains "$output" '~ 2 │ BETA'
+  assert_contains "$output" '+ 4 │ new line'
   assert_contains "$output" ' +2   -1   ~1 '
   # The raw diff header is not printed over the code.
   run grep -F 'diff --git' <<< "$output"
@@ -222,7 +222,7 @@ esac'
   run env NO_COLOR=1 "$preview" "$repo/new.txt"
   assert_eq 0 "$status"
   assert_contains "$output" ' +2   -0   ~0 '
-  assert_contains "$output" '+    1 │ one'
+  assert_contains "$output" '+ 1 │ one'
 }
 
 @test "scratchpad notes opens the notes applet in a terminal" {

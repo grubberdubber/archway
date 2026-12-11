@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- fzf-tab, Ctrl-T and Alt-C previews use `#B388FF` for the preview border and
+  label. `archway-preview` now renders through the `archway` bat theme, so code
+  keywords keep the same `#B388FF` inside the preview, and its line gutter is
+  compact (`~ 30 │ code`) instead of `~   30 │ code`. The marker comes first and
+  carries the change colour (`+` green, `~` yellow, `-` red); the number and
+  pipe stay white (`#E6EDF3`), and the code always starts after a reset. Bat's
+  own line-number gutter uses the same white instead of the terminal default.
 - `bat`/`delta`/Yazi keywords and storage (`def`, `if`, `return`, `fn`, `let`)
   use `#B388FF` instead of the dim ANSI magenta; the rest of the Yazi scope map
   is unchanged. Yazi gets the same `.tmTheme` through its generated

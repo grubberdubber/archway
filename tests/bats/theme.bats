@@ -216,9 +216,9 @@ STUB
   mkdir -p "$dest"
   theme_render jan "$dest"
   assert_file_contains "$dest/fzf.sh" "--list-label=' Files '"
-  # Ctrl-T/Alt-C copy fzf-tab's interface colours: green list, magenta preview.
+  # Ctrl-T/Alt-C copy fzf-tab's interface colours: green list, #B388FF preview.
   assert_file_contains "$dest/fzf.sh" 'list-border:green,list-label:green:bold'
-  assert_file_contains "$dest/fzf.sh" 'preview-border:magenta,preview-label:magenta:bold'
+  assert_file_contains "$dest/fzf.sh" 'preview-border:#B388FF,preview-label:#B388FF:bold'
   assert_file_contains "$dest/fzf.sh" 'pointer:green:bold,bg+:-1:,fg+:green:bold'
   assert_file_contains "$dest/fzf.sh" "--preview-label=' Preview '"
   assert_file_contains "$dest/fzf.sh" "--list-label=' Directories '"
@@ -245,6 +245,7 @@ STUB
   # bat, delta and the preview identical without another palette to maintain.
   assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#02000000</string>'
   assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>Archway ANSI</string>'
+  assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#E6EDF3</string>'
   # Keywords/storage are the explicit high-contrast exception (#B388FF).
   assert_file_contains "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme" '<string>#B388FF</string>'
   run grep -c '<string>#B388FF</string>' "$ARCHWAY_ROOT/themes/_shared/bat/archway.tmTheme"

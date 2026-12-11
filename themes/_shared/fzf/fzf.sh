@@ -21,7 +21,7 @@ export FZF_DEFAULT_OPTS="
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --strip-cwd-prefix'
 
 # Ctrl-T and Alt-C clone the fzf-tab picker: a blue Search pane on top, a green
-# results pane, a magenta preview pane and the same ANSI colours.
+# results pane, a #B388FF preview pane and the same ANSI colours.
 # `--layout=reverse` is required: with `--style=full` the default layout puts the
 # Search pane and the list at the bottom of the window, which is where nobody
 # wants to type. `--border=none` removes the outer grey frame only; the three
@@ -59,7 +59,7 @@ export FZF_CTRL_T_OPTS="
   --preview-window 'right,55%,border-rounded'
   --preview-label=' Preview '
   --preview-label-pos='2:bottom'
-  --color 'preview-border:magenta,preview-label:magenta:bold'
+  --color 'preview-border:#B388FF,preview-label:#B388FF:bold'
 "
 export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git --strip-cwd-prefix'
 export FZF_ALT_C_OPTS="
@@ -83,5 +83,5 @@ export FZF_ALT_C_OPTS="
   --preview-window 'right,55%,border-rounded'
   --preview-label=' Preview '
   --preview-label-pos='2:bottom'
-  --color 'preview-border:magenta,preview-label:magenta:bold'
+  --color 'preview-border:#B388FF,preview-label:#B388FF:bold'
 "

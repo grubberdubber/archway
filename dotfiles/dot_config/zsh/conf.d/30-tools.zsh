@@ -48,7 +48,7 @@ if (( $+commands[fzf] )); then
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
       --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \
-      --preview-label ' Preview ' --preview-label-pos '27:bottom' --color 'preview-border:magenta,preview-label:magenta:bold'
+      --preview-label ' Preview ' --preview-label-pos '27:bottom' --color 'preview-border:#B388FF,preview-label:#B388FF:bold'
     # Preview for every completion, not only `cd`/`eza`/`bat`: `ls dir/`,
     # `nvim dir/`, `vi`, `nano`, `cat` and friends all get a directory tree or a
     # file preview. `archway-preview` owns the layout: git + / - / ~ blocks and a
