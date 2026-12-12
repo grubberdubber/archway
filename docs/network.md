@@ -23,6 +23,11 @@ connection file:
 - `archway applet network --remember` (and the *Keep saved passwords* row in
   the menu) applies the same flag to the networks that were saved earlier.
 
+The menu also tries the saved profile first: if the network is already known,
+`nmcli device wifi connect` reuses its PSK and rofi is not shown. The password
+prompt appears only when that attempt fails (for example, the password changed
+on the router), and a successful retry updates the stored secret.
+
 The secret stays root-owned and `0600`; it is not written to Archway state,
 logs or the repository. To hand a network back to the keyring:
 
@@ -52,7 +57,7 @@ root, so the helper tells you to run them yourself instead of escalating.
 network.sh status [--json]      # "SSID (connected)" or "wifi off"
 network.sh --rofi               # interactive menu
 network.sh --wifi on|off
-network.sh --connect '<ssid>'   # asks for the password in rofi
+network.sh --connect '<ssid>'   # saved profile first; rofi only if it fails
 network.sh --remember           # stop re-asking on saved networks
 network.sh --dry-run …          # print the nmcli calls, change nothing
 ```

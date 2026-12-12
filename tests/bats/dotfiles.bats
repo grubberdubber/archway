@@ -141,7 +141,8 @@ teardown() {
   assert_file_contains "$xfconf" 'name="last-window-width" type="int" value="1080"'
   assert_file_contains "$xfconf" 'name="last-window-height" type="int" value="640"'
   assert_file_contains "$xfconf" 'THUNAR_DATE_STYLE_ISO'
-  assert_file_contains "$xfconf" 'name="misc-always-show-tabs" type="bool" value="true"'
+  # A permanent single tab repeated the folder name from the location bar.
+  assert_file_contains "$xfconf" 'name="misc-always-show-tabs" type="bool" value="false"'
   # The tree pane is what makes the hierarchy keyboard-navigable.
   assert_file_contains "$xfconf" 'THUNAR_SIDEPANE_TREE'
   assert_file_contains "$xfconf" 'name="last-separator-position" type="int" value="210"'
@@ -160,6 +161,15 @@ teardown() {
   assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'id = "recent-files"'
   assert_file_contains "$ARCHWAY_ROOT/keybinds/keybinds.toml" 'thunar recent:///'
   assert_file_contains "$ARCHWAY_ROOT/docs/keybinds.md" 'thunar recent:///'
+}
+
+@test "waybar is supervised as a single user service" {
+  local override="$ARCHWAY_ROOT/dotfiles/dot_config/systemd/user/waybar.service.d/override.conf"
+  assert_file_contains "$override" "Restart=always"
+  assert_file_contains "$override" "RestartSec=1"
+  # One managed bar: a compositor reload must not spawn a second one.
+  assert_file_contains "$ARCHWAY_ROOT/dotfiles/dot_config/hypr/hyprland.lua" \
+    'systemctl --user start waybar.service'
 }
 
 @test "Thunar custom actions cover developer and analyst workflows" {
@@ -365,6 +375,12 @@ print("palette ok")
   assert_file_contains "$workflow" 'zi() {'
 }
 
+@test "interactive bat uses archway-preview's ordered gutter" {
+  local tools="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/30-tools.zsh"
+  assert_file_contains "$tools" 'ARCHWAY_PREVIEW_ALL=1 archway-preview'
+  assert_file_contains "$tools" 'command bat "$@"'
+}
+
 @test "bat pages with mouse and touchpad scrolling" {
   local envfile="$ARCHWAY_ROOT/dotfiles/dot_config/zsh/conf.d/00-env.zsh"
   assert_file_contains "$envfile" 'BAT_PAGER='
@@ -393,12 +409,12 @@ print("palette ok")
   [[ $preview == *$'\033[32m+'* ]]
   preview=$(env -u NO_COLOR "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/new.txt")
   [[ $preview == *'+1'* ]]
-  # Marker first and coloured, number/pipe white, code starts reset.
-  [[ $preview == *$'\033[32m+\033[0m\033[38;2;230;237;243m 1 │\033[0m'* ]]
+  # Marker first, number and pipe share its colour, code starts reset.
+  [[ $preview == *$'\033[32m+1 │\033[0m'* ]]
   # NO_COLOR strips the escape sequences and keeps the marker column.
   plain=$(env NO_COLOR=1 "$ARCHWAY_ROOT/dotfiles/dot_local/bin/executable_archway-preview" "$repo/mod.txt")
   [[ $plain != *'diff --git'* ]]
-  [[ $plain == *'+ 2 │ line2'* ]]
+  [[ $plain == *'+2 │ line2'* ]]
   [[ $plain != *$'\033['* ]]
 }
 

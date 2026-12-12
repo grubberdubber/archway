@@ -24,7 +24,10 @@ tertiary    = "#F3E430"
 error       = "#FB007A"
 warning     = "#F3E430"
 success     = "#A6E22E"
-selection   = "#FB007A"
+# Selection uses the rice's deep purple surface with the normal light text,
+# so the same pair colours a rofi/cheatsheet row and a mouse selection in the
+# terminal (8.6:1). A bright #B388FF background made the labels hard to read.
+selection   = "#D5DDEE"
 selection_bg = "#472575"
 
 # Reference keys kept with their original names so the terminal and the status

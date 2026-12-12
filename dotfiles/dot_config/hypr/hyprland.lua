@@ -225,7 +225,9 @@ hl.window_rule({
 -- the session came from uwsm they inherit its systemd scope. Optional tools are
 -- probed first: a missing package must not produce a failed unit on every boot.
 hl.on("hyprland.start", function()
-  hl.exec_cmd("waybar")
+  -- One managed bar: systemd restarts it if waybar dies, and `start` is
+  -- idempotent, so a compositor reload cannot stack a second status line.
+  hl.exec_cmd("systemctl --user start waybar.service")
   hl.exec_cmd("swaync")
   hl.exec_cmd("hypridle")
   -- Without a polkit agent, pkexec refuses to prompt from a keybind (there is no

@@ -65,7 +65,7 @@ element {
 
 element selected {
     background-color: @selection_bg@;
-    text-color:       @primary@;
+    text-color:       @selection@;
 }
 
 element urgent {

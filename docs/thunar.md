@@ -35,7 +35,7 @@ drift, so it was removed. The context-menu actions still live in
 | `misc-window-title-style` | file name | the title is the file, not a second copy of the path |
 | `misc-full-path-in-tab-title` | `false` | tabs show the folder name; `Ctrl+L` is the only full path |
 | `misc-small-toolbar-icons` | `false` | larger icons are easier to recognise and click |
-| `misc-always-show-tabs` | `true` | `Ctrl+T` and `Ctrl+Page_Up/Down` get a visible target |
+| `misc-always-show-tabs` | `false` | a permanent single tab repeated the folder name already shown in the location bar; tabs still appear from the second tab on, so `Ctrl+T` keeps a visible target |
 | `misc-single-click` | `false` | a trackpad tap should select, not open |
 
 ## Recent files

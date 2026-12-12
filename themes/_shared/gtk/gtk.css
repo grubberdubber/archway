@@ -12,7 +12,7 @@
 @define-color theme_bg_color @bg@;
 @define-color theme_base_color @surface@;
 @define-color theme_selected_bg_color @selection_bg@;
-@define-color theme_selected_fg_color @text@;
+@define-color theme_selected_fg_color @selection@;
 @define-color theme_unfocused_fg_color @text_muted@;
 @define-color theme_unfocused_text_color @text_muted@;
 @define-color theme_unfocused_bg_color @surface_alt@;
@@ -106,7 +106,7 @@ menubar > menuitem,
 
 menubar > menuitem:hover {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 menubar > menuitem:disabled {
@@ -253,7 +253,7 @@ tooltip {
 
 menuitem:hover {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 separator {
@@ -291,7 +291,7 @@ treeview.view header button:hover {
 
 treeview.view header button:active {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 /* Selection in every view, with or without keyboard focus. The stock theme only
@@ -311,7 +311,7 @@ filechooser iconview:selected,
 filechooser .view:selected {
   background-image: none;
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 /* A left bar keeps a multi-selection readable when several rows share the same
@@ -424,13 +424,13 @@ scrollbar slider:active {
 .thunar .sidebar row:selected,
 .thunar .shortcuts-pane row:selected {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 .thunar .sidebar .view:selected,
 .thunar .shortcuts-pane .view:selected {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 .thunar treeview.view {
@@ -441,7 +441,7 @@ scrollbar slider:active {
 .thunar treeview.view:selected,
 .thunar iconview:selected {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 .thunar treeview.view:hover {
@@ -553,11 +553,11 @@ placessidebar row:hover {
 placessidebar row:selected,
 placessidebar row:selected:hover {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 placessidebar row:selected label {
-  color: @text@;
+  color: @selection@;
 }
 
 /* Keyboard focus has to be visible on its own: the selected row and the
@@ -634,7 +634,7 @@ list row:hover {
 
 list row:selected {
   background-color: @selection_bg@;
-  color: @text@;
+  color: @selection@;
 }
 
 /* The backdrop state (window unfocused) is what leaks the stock light colour:

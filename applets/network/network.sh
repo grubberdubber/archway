@@ -174,10 +174,14 @@ ask_password() {
 # prompt on every single connect. Keeping the PSK in the connection file makes
 # the network connect on its own; the file is root-owned and mode 0600, and
 # `nmcli connection modify ... psk-flags 2` puts it back under the agent.
+saved_connection() {
+  nmcli -t -f NAME,TYPE connection show 2> /dev/null |
+    awk -F: -v want="$1" '$2 == "802-11-wireless" && $1 == want { print $1; exit }'
+}
+
 remember_connection() {
   local ssid=$1 name
-  name=$(nmcli -t -f NAME,TYPE connection show 2> /dev/null |
-    awk -F: -v want="$ssid" '$2 == "802-11-wireless" && $1 == want { print $1; exit }')
+  name=$(saved_connection "$ssid")
   [[ -n $name ]] || return 1
   run nmcli connection modify "$name" wifi-sec.psk-flags 0
 }
@@ -198,10 +202,14 @@ remember_all() {
 }
 
 connect_ssid() {
-  local ssid=$1 sec=${2:-} password=''
+  local ssid=$1 sec=${2:-} password='' saved=''
   [[ -n $ssid ]] || die "connect: empty SSID" 2
 
-  if [[ -n $sec && $sec != -- ]]; then
+  # A saved profile already owns the PSK. Asking before trying it is what made
+  # every reconnect demand the password again; let NetworkManager use the stored
+  # secret, and only prompt after that attempt fails (stale password).
+  saved=$(saved_connection "$ssid")
+  if [[ -z $saved && -n $sec && $sec != -- ]]; then
     password=$(ask_password "$ssid") || return 1
     [[ -n $password ]] || return 1
   fi
@@ -226,6 +234,18 @@ connect_ssid() {
     remember_connection "$ssid" > /dev/null 2>&1 || true
     notify "network" "connected to $ssid"
     return 0
+  fi
+
+  # The saved profile failed: ask once and retry with a fresh password.
+  if [[ -z $password && -n $sec && $sec != -- ]]; then
+    password=$(ask_password "$ssid") || return 1
+    [[ -n $password ]] || return 1
+    cmd+=(password "$password")
+    if "${cmd[@]}" > /dev/null 2>&1; then
+      remember_connection "$ssid" > /dev/null 2>&1 || true
+      notify "network" "connected to $ssid"
+      return 0
+    fi
   fi
   die "could not connect to $ssid (wrong password or out of range?)"
 }

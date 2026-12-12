@@ -34,6 +34,7 @@ if [ -z "${NO_COLOR:-}" ]; then
   add_block=$(printf '\033[42;30m')
   del_block=$(printf '\033[41;97m')
   chg_block=$(printf '\033[43;30m')
+  title=$(printf '\033[1m')
 else
   color=never
   reset=''
@@ -41,6 +42,7 @@ else
   add_block=''
   del_block=''
   chg_block=''
+  title=''
 fi
 
 if [ -d "$path" ]; then
@@ -54,7 +56,17 @@ fi
 
 [ -f "$path" ] || exit 0
 
+# Keep the pipe in one column: line 5 and line 10 must both end their gutter
+# at the same place, or the preview looks like a broken vertical line.
+line_count=$(wc -l < "$path" 2> /dev/null || printf '1')
+if [ -z "${ARCHWAY_PREVIEW_ALL:-}" ] && [ "$line_count" -gt 120 ]; then
+  line_count=120
+fi
+width=${#line_count}
+[ "$width" -lt 2 ] && width=2
+
 dir=$(dirname -- "$path")
+name=$(basename -- "$path")
 root=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || root=''
 
 markers=''
@@ -129,17 +141,19 @@ if [ -n "$root" ]; then
   fi
 
   if [ "$ignored" -eq 1 ]; then
-    printf '%signored by .gitignore%s\n\n' "$dim" "$reset"
+    printf '%s%s%s  %signored by .gitignore%s\n\n' "$title" "$name" "$reset" "$dim" "$reset"
   elif [ -z "$status" ]; then
-    printf '%sclean%s\n\n' "$dim" "$reset"
+    printf '%s%s%s  %sclean%s\n\n' "$title" "$name" "$reset" "$dim" "$reset"
   else
-    # One rectangular block per kind, so the counts read at a glance without
-    # printing the raw `git diff` headers over the code.
-    printf '%s +%s %s %s -%s %s %s ~%s %s\n\n' \
+    # Title first, counts next, so the preview starts with `test.py  +1 -1 ~1`.
+    printf '%s%s%s  %s +%s %s %s -%s %s %s ~%s %s\n\n' \
+      "$title" "$name" "$reset" \
       "$add_block" "$added" "$reset" \
       "$del_block" "$deleted" "$reset" \
       "$chg_block" "$changed" "$reset"
   fi
+else
+  printf '%s%s%s\n\n' "$title" "$name" "$reset"
 fi
 
 if command -v bat > /dev/null 2>&1; then
@@ -149,11 +163,15 @@ if command -v bat > /dev/null 2>&1; then
   if ! bat --list-themes 2> /dev/null | grep -qx -- archway; then
     bat_theme=ansi
   fi
-  bat --theme="$bat_theme" --style=plain --color="$color" --line-range=:120 -- "$path"
+  if [ -n "${ARCHWAY_PREVIEW_ALL:-}" ]; then
+    bat --theme="$bat_theme" --style=plain --color="$color" -- "$path"
+  else
+    bat --theme="$bat_theme" --style=plain --color="$color" --line-range=:120 -- "$path"
+  fi
 else
   sed -n '1,120p' -- "$path"
 fi |
-  awk -v marks="$markers" -v color="$color" '
+  awk -v marks="$markers" -v color="$color" -v width="$width" '
     BEGIN {
       if (color == "always") {
         esc = sprintf("%c", 27)
@@ -187,10 +205,10 @@ fi |
         c = r
       } else {
         m = " "
-        c = ""
+        c = w
       }
-      # Marker first, then a white line number and pipe: `~ 16 │`, never
-      # `16 ~ │`. Only the marker carries the change colour; reset before the
-      # code so syntax colours start clean.
-      printf "%s%s%s%s %d │%s %s\n", c, m, reset, w, NR, reset, $0
+      # Marker first, tight to the number, then one pipe: `~16 │`, never
+      # `16 ~ │`. The marker, number and pipe share one colour; reset before
+      # the code so syntax colours start clean.
+      printf "%s%s%-*d│%s %s\n", c, m, width, NR, reset, $0
     }'

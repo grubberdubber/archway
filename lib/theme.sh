@@ -493,6 +493,9 @@ theme_reload() {
       timeout 5 kitty @ --to "unix:$kitty_sock" load-config > /dev/null 2>&1 || true
     done
   fi
+  # Only reload a bar that is already running. Never start one here: the
+  # compositor owns the session's bar, and a second instance stacks on top of
+  # the first one (the duplicated status line).
   if have pgrep && pgrep -x waybar > /dev/null 2>&1; then
     timeout 5 pkill -SIGUSR2 -x waybar > /dev/null 2>&1 || true
   fi

@@ -35,8 +35,10 @@ written to `managed.tsv`.
 `~/.config/archway/theme.d/` and reloads running components.
 
 - Hyprland reloads in place: `hyprctl reload` (never restart the compositor).
-- waybar restarts with `pkill -SIGUSR2 -x waybar`; swaync reloads with
-  `swaync-client -rs`.
+- waybar reloads with `systemctl --user reload waybar.service` (SIGUSR2 to the
+  managed process); `systemctl --user restart waybar.service` if the bar is
+  stuck. The unit has `Restart=always`, so a crash does not leave the top line
+  gone. swaync reloads with `swaync-client -rs`.
 - kitty needs `allow_remote_control socket-only` (already in the shipped config)
   and a `KITTY_LISTEN_ON` socket to hot-reload; otherwise open a new window.
 - waybar, swaync and bat get native copies (`waybar/theme.css`,
@@ -48,6 +50,21 @@ written to `managed.tsv`.
   unsaved buffers.
 
 Validate the palette itself: `archway theme validate android-mount`.
+
+## The top bar disappeared
+
+waybar runs as `waybar.service` under the systemd user manager, with
+`Restart=always` from `~/.config/systemd/user/waybar.service.d/override.conf`.
+Check it with:
+
+```sh
+systemctl --user status waybar.service
+systemctl --user restart waybar.service
+```
+
+Do not run a second `waybar &` by hand: it stacks a duplicate status line on
+top of the managed one. If the bar is alive but invisible, check whether a
+fullscreen window is hiding the top layer (`hyprctl activewindow`).
 
 ## The volume OSD is a wide notification
 

@@ -12,10 +12,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fzf-tab, Ctrl-T and Alt-C previews use `#B388FF` for the preview border and
   label. `archway-preview` now renders through the `archway` bat theme, so code
   keywords keep the same `#B388FF` inside the preview, and its line gutter is
-  compact (`~ 30 │ code`) instead of `~   30 │ code`. The marker comes first and
-  carries the change colour (`+` green, `~` yellow, `-` red); the number and
-  pipe stay white (`#E6EDF3`), and the code always starts after a reset. Bat's
-  own line-number gutter uses the same white instead of the terminal default.
+  compact (`~30 │ code`) instead of `~   30 │ code`. The marker comes first and
+  the marker, number and pipe share one colour (`+` green, `~` yellow, `-` red);
+  unmarked numbers are white (`#E6EDF3`), and the code always starts after a
+  reset. The number column has a fixed width so the pipe stays straight at
+  `9`/`10`/`100`. Bat's own line-number gutter uses the same white.
+- Interactive `bat <file>` uses `archway-preview` for the single-file view, so
+  it reads `~5 |` in yellow instead of bat's native `5 ~ |`; options, pipes and
+  multiple files still go to the real `bat` binary. The preview title starts
+  with the file name and then the `+1 -1 ~1` blocks (`test.py  +1 -1 ~1`).
+- fzf-tab's preview window is explicitly `border-rounded,nowrap`: long lines
+  no longer wrap, and the rounded frame keeps the horizontal `────` top and
+  bottom edges instead of collapsing to a left bar.
+- Text selection and menu highlights share the Jan deep purple `#472575` with
+  light text `#D5DDEE` (8.6:1, WCAG AA) in kitty (mouse selection), GTK/Thunar
+  rows, rofi, tmux copy mode and Yazi. The bright `#B388FF` background was
+  readable by ratio but made labels look washed out in the Wi-Fi and cheatsheet
+  menus; it stays only in code keywords. Selected labels use the palette's
+  `selection` foreground instead of the accent colour.
+- `grep --color` uses `#B388FF` for matches through `GREP_COLORS`, so it no
+  longer falls back to the stock bold red next to `bat` and `delta`.
+- The network menu tries the saved Wi-Fi profile before showing rofi. A known
+  network reconnects with its stored PSK; the password prompt only appears if
+  that attempt fails, and the retry then updates the saved secret.
+- The top bar is supervised by the distro's `waybar.service` user unit with a
+  drop-in (`Restart=always`, `RestartSec=1`). A waybar crash no longer leaves
+  the status line gone until logout, and the Hyprland hook starts the unit
+  (`systemctl --user start waybar.service`) instead of a bare `waybar`, so a
+  reload cannot stack a second bar. `archway theme set` only sends SIGUSR2 to
+  the running bar; it never starts another one.
+- Thunar no longer shows the folder name twice: the tab strip is hidden while
+  there is a single tab, while the location bar keeps the path.
 - `bat`/`delta`/Yazi keywords and storage (`def`, `if`, `return`, `fn`, `let`)
   use `#B388FF` instead of the dim ANSI magenta; the rest of the Yazi scope map
   is unchanged. Yazi gets the same `.tmTheme` through its generated

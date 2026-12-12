@@ -44,6 +44,7 @@ if (( $+commands[fzf] )); then
     # pointer. Colours are ANSI names, so the active theme decides the hue.
     zstyle ':fzf-tab:*' fzf-flags --style=full --layout=reverse --height=90% --pointer '>' --gutter ' ' \
       --prompt '> ' --info=hidden --border=none \
+      --preview-window 'right,55%,border-rounded,nowrap' \
       --color 'header:#FF2E9F:bold,header-border:#FF2E9F' \
       --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:gray:bold' \
       --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
@@ -75,6 +76,26 @@ if (( $+commands[fzf] )); then
     zstyle ':fzf-tab:*' accept-line enter
   fi
   unset _archway_fzf_tab_loaded
+fi
+
+# bat's native change gutter prints the marker after the number (`5 ~ |`).
+# For the interactive one-file view, use archway-preview so it reads `~5 |`
+# and the marker/number/pipe share the change colour. Flags, pipes and
+# multiple files still go to the real bat; scripts never see this function.
+if (( $+commands[bat] )) && (( ! $+functions[bat] )); then
+  bat() {
+    if (( $# == 1 )) && [[ $1 != -* && -f $1 && -t 1 ]]; then
+      local out
+      out=$(ARCHWAY_PREVIEW_ALL=1 archway-preview "$1")
+      if (( $+commands[less] )) && (( $(printf '%s\n' "$out" | wc -l) > ${LINES:-40} )); then
+        printf '%s\n' "$out" | less -R -F -X -i -M --mouse --wheel-lines=3
+      else
+        printf '%s\n' "$out"
+      fi
+    else
+      command bat "$@"
+    fi
+  }
 fi
 
 if (( $+commands[zoxide] )); then

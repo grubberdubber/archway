@@ -55,7 +55,7 @@ unset_alt = { fg = "@error@", bg = "@surface_alt@" }
 
 [indicator]
 parent = { bg = "@surface_alt@" }
-current = { bg = "@selection_bg@" }
+current = { fg = "@selection@", bg = "@selection_bg@" }
 preview = { bg = "@overlay@" }
 padding = { open = "", close = "" }
 
@@ -112,11 +112,11 @@ inactive = {}
 border = { fg = "@primary@" }
 title = {}
 value = {}
-selected = { bg = "@selection_bg@" }
+selected = { fg = "@selection@", bg = "@selection_bg@" }
 
 [cmp]
 border = { fg = "@primary@" }
-active = { bg = "@selection_bg@" }
+active = { fg = "@selection@", bg = "@selection_bg@" }
 inactive = {}
 
 [tasks]
@@ -128,7 +128,7 @@ hovered = { fg = "@primary@", bold = true }
 on = { fg = "@secondary@" }
 run = { fg = "@tertiary@" }
 desc = {}
-hovered = { bg = "@selection_bg@", bold = true }
+hovered = { fg = "@selection@", bg = "@selection_bg@", bold = true }
 footer = { fg = "@bg@", bg = "@surface_alt@" }
 
 [filetype]

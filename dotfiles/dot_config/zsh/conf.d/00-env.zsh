@@ -36,6 +36,11 @@ export ARCHWAY_THEME_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/archway/theme.d"
 export STARSHIP_CONFIG="$ARCHWAY_THEME_DIR/starship.toml"
 export BAT_THEME="archway"
 
+# grep matches use the same #B388FF as bat/delta/Yazi instead of the stock
+# bold red. Filenames/line numbers stay muted so only the match pops. Set even
+# for non-TTY output: grep's own --color=auto decides when to emit it.
+export GREP_COLORS='ms=1;38;2;179;136;255:mc=1;38;2;179;136;255:sl=:cx=:fn=38;2;138;180;248:ln=38;2;155;167;180:bn=38;2;129;201;149:se=38;2;155;167;180'
+
 # ripgrep reads its defaults from a file, not from a flag set.
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 
